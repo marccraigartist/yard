@@ -2,7 +2,7 @@
 
 [Walk through YARD](https://marccraigartist.github.io/yard/) · [Open the directory](https://marccraigartist.github.io/yard/#go-to) · [Choose a guided walk](https://marccraigartist.github.io/yard/#walks)
 
-A walk through Marc Craig’s galleries, studios, railway and sculpture park. Start above the rails at sunset and take the first step to arrive at ground level.
+A walk through Marc Craig’s galleries, studios, railway and sculpture park. Start above the rails at sunset. Tap **Go to ground level** to enter the goods yard, or start walking with the pad or keyboard. You can also [start on foot](https://marccraigartist.github.io/yard/#ground).
 
 On a phone or tablet, drag the round pad to walk, drag the scene to look around and pinch to zoom. On a computer, use W, A, S and D to walk, drag or use the arrow keys to look around, and scroll to zoom. Press M for the directory.
 

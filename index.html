@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#131415">
 <title>YARD — Walkthrough</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=ground-1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect rx='6' width='32' height='32' fill='%23ffda37'/%3E%3Cpath d='M2 25L10 7h5L7 25zm8 0 8-18h5l-8 18zm8 0 8-18h5l-8 18z'/%3E%3C/svg%3E">
 <meta name="description" content="Walk through Marc Craig’s YARD, an industrial landscape of galleries, trains and sculpture. Explore freely or follow a guided walk.">
 <meta name="author" content="Marc Craig">
@@ -35,7 +35,10 @@
   <div id="joystick" aria-label="Drag to walk" title="Drag to walk">
     <i data-i="ChevronUp"></i><i data-i="ChevronDown"></i><i data-i="ChevronLeft"></i><i data-i="ChevronRight"></i><div id="thumb"></div>
   </div>
-  <div id="hints"></div>
+  <div id="walkPrompt" hidden>
+    <button id="ground" class="accent" hidden><i data-i="Footprints"></i>Go to ground level</button>
+    <div id="hints"></div>
+  </div>
   <div id="player" class="glass" hidden>
     <button id="play" class="accent" aria-label="Pause walk"><i data-i="Pause"></i></button>
     <div class="progress"><strong id="tourname"></strong><input type="range" id="seek" aria-label="Walk progress" min="0" max="1000" step="1" value="0"></div>
@@ -44,5 +47,5 @@
   <button id="previous" class="glass" aria-label="Return to previous place" title="Return to previous place" hidden><i data-i="ArrowLeft"></i><span>Back</span></button>
 </div>
 <dialog id="panel" aria-labelledby="heading"></dialog>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=ground-1"></script>
 </body></html>

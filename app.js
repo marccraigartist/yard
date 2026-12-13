@@ -127,7 +127,7 @@ const groups={
 const order=Object.values(groups).flat()
 const names={17:'The Ark of Extinction',20:'Chopperchunky Gallery',22:'Pasters Paradise',25:'Scratch My Gallery',27:'Mind the Map',29:'SFVFS Gallery'}
 const title=i=>names[i]||venues[i].name
-const tags={3:'tunnel viaduct',11:'intercity train locomotive atrium',17:'bones whale leake street animals',18:'tower spiral',19:'morse tower spiral',20:'chopper',22:'paint bucket roller',24:exhibits.map(e=>e.name).join(' '),25:'saatchi gallery 12 14',26:'chile earthquake spiral earth rites',28:'alaska earthquake spiral earth rites',29:'glass helix shadow liminus',30:'train platform raised track',31:'film video walker panorama atat'}
+const tags={0:'ground level street entrance start walking on foot',3:'tunnel viaduct',11:'intercity train locomotive atrium',17:'bones whale leake street animals',18:'tower spiral',19:'morse tower spiral',20:'chopper',22:'paint bucket roller',24:exhibits.map(e=>e.name).join(' '),25:'saatchi gallery 12 14',26:'chile earthquake spiral earth rites',28:'alaska earthquake spiral earth rites',29:'glass helix shadow liminus',30:'train platform raised track',31:'film video walker panorama atat'}
 const num=i=>pad(order.indexOf(i)+1)
 const aerial=()=>[14,15].includes(E.venue)&&E.position.y>17
 function identify(){
@@ -165,7 +165,8 @@ function hud(){
  if(label&&$('floor').textContent!==label)$('floor').textContent=label
  $('previous').hidden=!stack.length||!!trip
  $('player').hidden=!trip
- $('hints').hidden=!!trip
+ $('walkPrompt').hidden=!!trip
+ $('ground').hidden=!aerial()
 }
 function clearInput(){keys.clear();press.clear();resetJoy()}
 function dismiss(){if(panel.open)panel.close()}
@@ -177,6 +178,7 @@ function visit(i,pose=null,remember=true){
  E.visit(i,pose)
  hud()
 }
+function groundLevel(){visit(0)}
 function back(){const prev=stack.pop();if(prev)visit(prev.spot,prev.view,false)}
 function leave(){if(trip){trip=null;hud()}}
 function player(){
@@ -243,7 +245,7 @@ function walks(){
 function goTo(){
  const filters=['All',...Object.keys(groups)]
  const buttons=filters.map((g,j)=>'<button data-group="'+j+'" aria-pressed="'+!j+'">'+g+'</button>').join('')
- const lists=Object.entries(groups).map(([g,list])=>'<section data-area="'+g+'"><h3>'+g+'</h3>'+list.map(i=>'<button data-spot="'+i+'"><span class="badge">'+num(i)+'</span><span>'+title(i)+'</span>'+(here===i?icon('MapPin'):icon('ChevronRight'))+'</button>').join('')+'</section>').join('')
+ const lists=Object.entries(groups).map(([g,list])=>'<section data-area="'+g+'"><h3>'+g+'</h3>'+list.map(i=>'<button data-spot="'+i+'"><span class="badge">'+num(i)+'</span><span>'+title(i)+(i===0?'<small>Ground level</small>':'')+'</span>'+(here===i?icon('MapPin'):icon('ChevronRight'))+'</button>').join('')+'</section>').join('')
  openPanel('Go to','<div class="finder"><div class="search">'+icon('Search')+'<input type="search" id="query" placeholder="Find a place" aria-label="Find a place" autocomplete="off" spellcheck="false"></div><button id="switch">'+icon('Map')+'Map</button></div><div class="tabs">'+buttons+'</div><div class="browser"><div id="list">'+lists+'<div id="empty" hidden>No places found. Try another name.</div></div><div id="plan">'+map(E)+'<div id="key"></div></div></div>','directory')
  const spots=Q('[data-spot]',panel), pins=Q('.pin',panel)
  const glint=i=>{
@@ -367,6 +369,7 @@ function guide(){
 }
 function help(){
  openPanel('How to walk','<div class="scroll help">'+[
+   ['Ground level','Choose Go to ground level in either aerial view to start in the goods yard. You can also search for ground level in Go to.'],
    ['Move','Drag the round pad or use W, A, S and D. Hold Shift to walk faster.'],
    ['Look around','Drag anywhere on the view or use the arrow keys. Pinch or scroll to zoom.'],
    ['Find a place','Use Go to for the map and directory. Tap the floor button in a gallery for rooms and bridges.'],
@@ -391,6 +394,7 @@ async function fullscreen(){
  fullIcon()
 }
 function setup(){
+ on('ground',groundLevel)
  on('home',()=>visit(here));on('brand',()=>visit(15));on('goto',goTo);on('tours',walks)
  on('location',guide);on('level',guide);on('previous',back);on('help',help)
  on('light',()=>menu('Lighting',[['',['Daylight','Sunset','Night'].map((label,j)=>[(j===E.light?'✓  ':'')+label,()=>{E.light=j;$('light').innerHTML=icon(['Sun','Sunset','Moon'][j])}])]]))
@@ -457,7 +461,7 @@ function tick(now){
    hud();fastUntil=now+130
  }
  if(s||f){
-   if(aerial())visit(0)
+   if(aerial())groundLevel()
    if(E.venue===mazeIndex&&E.position.y>17)E.restore(mazeView(E.maze,'west'))
    const speed=held('shift')?9.8:inUnit(E.position)||climbing(E.position)?2.65:atSky()!==null||atArk()||atSeven()||E.mind||E.rites||E.saatchi||E.gallery||atMaze()?3.65:5.35
    const step=speed*dt/Math.max(1,Math.hypot(s,f))
@@ -473,6 +477,7 @@ function tick(now){
    const openLocation=()=>{
      const object=exhibits.find(e=>location.hash==='#'+(e.id==='walker'?'at-at':e.id))
      if(object){visit(showIndex,exhibitView(object.id))}
+     else if(location.hash==='#ground')groundLevel()
      else if(location.hash==='#unit-12')visit(cityIndex)
      else if(location.hash==='#unit-12-door')visit(cityIndex,cityEntry)
      else if(location.hash==='#intercity')visit(cityIndex,railHall)

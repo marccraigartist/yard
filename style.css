@@ -43,20 +43,25 @@ header{position:fixed;top:0;left:0;right:0;height:var(--top);display:flex;align-
 @keyframes load{to{transform:translateX(150%)}}
 body:not(.ready) #hud,body:not(.ready) header{visibility:hidden}
 #hud{pointer-events:none;background:linear-gradient(transparent 80%,#090a0e5c)}
-#hud>*:not(#hints){pointer-events:auto}
+#hud>*:not(#walkPrompt){pointer-events:auto}
+#walkPrompt{display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none}
+#ground{min-height:52px;padding:0 22px;gap:11px;font-size:1.08rem;border:1px solid #ffed90;box-shadow:0 3px 14px #0006,0 0 0 1px #12131445;pointer-events:auto;white-space:nowrap}
+#ground:active{background:#ffd018}
+#ground:focus-visible{outline:3px solid #121314;outline-offset:-5px}
+#ground svg{width:22px;height:22px;stroke-width:2}
 .glass{background:#151618f5;border-radius:12px;box-shadow:0 4px 17px #0003,0 0 0 1px #ffffff16;color:white;backdrop-filter:blur(12px)}
 button.glass:hover{background:#252628}
 #tools{position:absolute;right:max(env(safe-area-inset-right),var(--pad));top:var(--pad);padding:4px}
 #tools button{display:flex;width:41px;min-height:41px;padding:0}
 #help{position:relative;margin-top:9px}
 #help:before{content:"";position:absolute;top:-5px;left:8px;right:8px;height:1px;background:var(--border)}
-#level,#player,#hints{position:absolute;left:50%;transform:translateX(-50%)}
+#level,#player,#walkPrompt{position:absolute;left:50%;transform:translateX(-50%)}
 #level{top:var(--pad);font-size:.9rem;white-space:nowrap;max-width:calc(100vw - 142px)}
 #level svg:first-child{color:var(--pop)}
 #floor{overflow:hidden;text-overflow:ellipsis}
 #joystick{margin-left:env(safe-area-inset-left)}
 #joystick svg{width:17px;height:17px}
-#hints{bottom:var(--bottom);text-align:center;font-weight:490;font-size:.88rem;text-shadow:0 1px 5px #000,0 0 16px #000a;white-space:nowrap}
+#walkPrompt{bottom:var(--bottom);text-align:center;font-weight:490;font-size:.88rem;text-shadow:0 1px 5px #000,0 0 16px #000a;white-space:nowrap}
 #hints b{margin:0 8px;color:var(--pop)}
 #previous{position:absolute;right:max(env(safe-area-inset-right),var(--pad));bottom:var(--bottom);font-size:.92rem}
 #player{bottom:var(--bottom);display:flex;align-items:center;gap:12px;padding:7px;width:min(410px,calc(100% - 300px))}
@@ -130,7 +135,7 @@ dialog.directory{width:min(940px,100% - 40px);height:min(722px,100% - 48px)}
  #tours,#previous{padding:0;width:43px}
  #goto{padding:0 12px;gap:7px}
  #location{gap:4px;font-size:.9rem}
- #hints{bottom:var(--bottom);font-size:.78rem}
+ #walkPrompt{font-size:.78rem}
  #joystick{width:108px;height:108px;left:var(--pad);bottom:var(--bottom)}
  #player{left:auto;transform:none;right:var(--pad);width:min(68vw,100% - 157px);gap:5px;padding:5px}
  .progress strong{font-size:.84rem}
@@ -149,7 +154,7 @@ dialog.directory{width:min(940px,100% - 40px);height:min(722px,100% - 48px)}
  #list .badge{width:29px}
 }
 @media(max-width:600px){
- #hints{bottom:calc(var(--bottom) + 115px);text-shadow:0 1px 6px #000,0 0 12px #333}
+ #walkPrompt{bottom:calc(var(--bottom) + 119px);gap:10px;text-shadow:0 1px 6px #000,0 0 12px #333}
  #hints b{margin:0 4px}
  #hud{background:linear-gradient(transparent 60%,#0c0b0d73)}
  #tools button{width:37px;min-height:40px}
@@ -158,11 +163,12 @@ dialog.directory{width:min(940px,100% - 40px);height:min(722px,100% - 48px)}
  #location{padding:0 1px}
  #player{width:calc(100% - 148px)}
 }
-@media(max-width:390px){#goto svg{display:none}#location svg:last-child{display:none}.tabs button{padding:0 0 4px;font-size:.84rem}.options button{font-size:.85rem}#hints{font-size:.73rem}#switch{padding:0 9px}#switch svg{display:none}}
+@media(max-width:390px){#goto svg{display:none}#location svg:last-child{display:none}.tabs button{padding:0 0 4px;font-size:.84rem}.options button{font-size:.85rem}#walkPrompt{font-size:.73rem}#switch{padding:0 9px}#switch svg{display:none}}
 @media(max-height:530px){
  :root{--bar:51px;--bottom:12px;--pad:10px}
  #joystick{width:94px;height:94px;bottom:var(--bottom);left:var(--pad)}
- #hints{font-size:.77rem;bottom:var(--bottom)}
+ #walkPrompt{font-size:.77rem;bottom:var(--bottom);gap:9px}
+ #ground{min-height:46px;font-size:1rem;padding:0 17px}
  #tools button{min-height:36px;width:37px}
  .directory .caption,.caption{padding:5px var(--in)}
  .directory .finder{position:absolute;right:calc(var(--in) + 48px);top:1px;width:60%;padding:0}
@@ -172,3 +178,11 @@ dialog.directory{width:min(940px,100% - 40px);height:min(722px,100% - 48px)}
  #player{width:min(410px,100% - 280px)}
 }
 
+
+@media(max-height:530px) and (max-width:560px){
+ #walkPrompt{bottom:calc(var(--bottom) + 104px)}
+ #walkPrompt:has(#ground:not([hidden])) #hints{display:none}
+}
+@media(max-width:440px){
+ #walkPrompt{white-space:normal;width:calc(100% - 30px);text-wrap:balance}
+}
