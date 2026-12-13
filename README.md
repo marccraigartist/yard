@@ -1,1 +1,20 @@
-# yard
+# YARD
+
+[Walk through YARD](https://marccraigartist.github.io/yard/) · [Open the directory](https://marccraigartist.github.io/yard/#go-to) · [Choose a guided walk](https://marccraigartist.github.io/yard/#walks)
+
+A walk through Marc Craig’s galleries, studios, railway and sculpture park. Start above the rails at sunset and take the first step to arrive at ground level.
+
+On a phone or tablet, drag the round pad to walk, drag the scene to look around and pinch to zoom. On a computer, use W, A, S and D to walk, drag or use the arrow keys to look around, and scroll to zoom. Press M for the directory.
+
+Choose **Go to** to find a place by name or select its pin on the map. Inside a gallery, tap the floor name for nearby rooms, levels and bridges. During a guided walk, pause to look around or move to take over. Tap **YARD** to return to the opening view.
+
+## Places to start
+
+- [Follow the glass bridges](https://marccraigartist.github.io/yard/#skywalk)
+- [Look up at the Leake Street blue whale](https://marccraigartist.github.io/yard/#blue-whale)
+- [Visit the InterCity locomotive](https://marccraigartist.github.io/yard/#intercity)
+- [Walk the two spirals of DIGITOPOLIS](https://marccraigartist.github.io/yard/#two-spirals)
+
+## Hosting
+
+The visitor edition is a static site for GitHub Pages served from the root of the main branch. It uses local assets and runs in the browser. There is no project backend, upload service or account requirement. To run locally, serve this directory over HTTP with a static file server. See [third-party licences](licenses.txt).
