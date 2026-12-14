@@ -52,7 +52,7 @@ export const venues=[
  {name:'Print works',icon:'Warehouse',surface:'print',cam:[33,1.67,36,-2.74,.20]},
  {name:'Mill interior',icon:'Building2',surface:'millIn',cam:[13,1.67,17,-2.83,.01]},
  {name:'Works overview',icon:'Aperture',surface:'works',cam:[-38,19.8,60,-.58,-.395]},
- {name:'Above the rails',icon:'Aperture',surface:'car18',cam:[43,26.8,-46,2.515,-.265]},
+ {name:'Above the rails',icon:'Aperture',surface:'car18',cam:[53,19.8,-59.45,2.42,-.37]},
  {name:'North sidings',surface:'car22',cam:[21,1.67,-71.5,-2.60,.055],outer:true},
  {name:'THE ARK OF EXTINCTION',surface:'arkHull0',cam:[49.3,18.5,19.3,-1.911,-.205],ark:true},
  {name:goddess.name,surface:'gdWall0S',cam:goddess.cam,sky:'gd'},

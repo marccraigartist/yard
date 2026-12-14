@@ -36,7 +36,7 @@ const labels=(s)=>{
  for(let i=0;i<7000;i++){ctx.fillStyle=i%4?'#23180140':'#c1c0ac55';ctx.fillRect(Math.random()*512,Math.random()*256,Math.random()*5,Math.random()*5)}
  return c
 }
-import {venues,buildings,edge,showIndex,mindIndex,galleryIndex} from './plan.js'
+import {venues,buildings,edge,showIndex,mindIndex,galleryIndex} from './plan.js?v=nav5'
 export {venues}
 import {sunlight,lettering,contacts} from './surfaces.js'
 let shadow,contact
@@ -49,7 +49,7 @@ function materialMap(image,repeat=true){
 }
 let scene,renderer,software,mirror,mirrorCam,cam,root,tiles,all,dirty=true,detail=true,oldW,oldH
 let layout,mode=0,ready=false
-let clockMode=1,approach=false
+let clockMode=0,approach=false
 export const engine={
  async start(){
    root=document.getElementById('world')
@@ -164,7 +164,7 @@ export const engine={
    let [x,y,z,ry,rx]=venues[index].cam
    cam.position.set(x,y,z);cam.rotation.set(rx,ry,0,'YXZ')
    approach=!!venues[index].seven||!!venues[index].mind||!!venues[index].rites||!!venues[index].saatchi
-   cam.zoom=index===15?.8:venues[index].city?.80:venues[index].sky==='film'?.77:venues[index].sky?.78:(venues[index].ark||venues[index].gallery)?.79:venues[index].thames?.815:approach?.79:venues[index].show?overviewZoom:venues[index].skate?.8:1
+   cam.zoom=venues[index].city?.80:venues[index].sky==='film'?.77:venues[index].sky?.78:(venues[index].ark||venues[index].gallery)?.79:venues[index].thames?.815:approach?.79:venues[index].show?overviewZoom:venues[index].skate?.8:1
    if(pose){
      this.restore(pose)
      if(venues[index].saatchi&&yardView.every((q,j)=>Math.abs(q-pose[j])<.00001))approach='yard'

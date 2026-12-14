@@ -17,7 +17,7 @@ import {views,nearPark} from './skate.js'
 import {inArk,bone,arkEntry,arkAerial,trackEnd,scratchEnd,bucketEntry,toRoller,rollerView,exitView,boneTour,pasteTour} from './crossings.js'
 import {arkIndex,galleryIndex,skateIndex,paradiseIndex,mazeIndex,showIndex,saatchiIndex,ritesIndex,mindIndex,digiIndex,sevenIndex,linkIndex} from './plan.js'
 import icons from './icons.js'
-import {engine as E,venues,clamp} from './engine.js?v=link1'
+import {engine as E,venues,clamp} from './engine.js?v=nav5'
 import {itIndex,gdIndex,cinemaIndex} from './plan.js'
 import {spot as skySpot,it,goddess,towers,links,closest,movie,windowView,guided,durationSky,roomView,bridgeView} from './sky-route.js'
 import {spiralRide} from './tower-spiral.js'
@@ -781,7 +781,6 @@ async function boot(){
  try{
   await E.start()
   setup()
-  changeLight(0)
   visit(0,null,false)
   openLink()
   window.addEventListener('hashchange',openLink)
