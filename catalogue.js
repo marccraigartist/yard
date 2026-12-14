@@ -104,11 +104,15 @@ const listings=[
 ]
 const locations=[0,2,4,6,7,9,10,11,13,14,15,16,18,19,20,22,23,25,27,29]
 const product='https://itvoids.bigcartel.com/product/'
+// Temporary exhibition hold. Filter after assigning walls to preserve all
+// other wall numbers and direct links when the shop list changes.
+const onHold=({artist,title})=>/\bXLVII\b/i.test(artist)||
+  /^(FIGHTING OVER CROWNS|KING FOR A WHOLE DAY)$/i.test(title.trim())
 export const works=listings.map(([title,artist,original,print,path],index)=>{
  const floor=Math.floor(index/locations.length)
  return {title,artist,index,floor,slot:floor*30+locations[index%locations.length],
    original:product+original,print:product+print,
    image:size=>'https://assets.bigcartel.com/product_images/'+path+'?auto=format&fit=max&w='+size}
-})
+}).filter(work=>!onHold(work))
 export const bySlot=new Map(works.map(work=>[work.slot,work]))
 export const exhibition={enabled:true}

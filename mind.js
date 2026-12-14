@@ -1,4 +1,4 @@
-import {bySlot,exhibition} from './catalogue.js'
+import {bySlot,exhibition} from './catalogue.js?v=mtm2'
 // MIND THE MAP. North is -Z, lengths are in metres. The hanging plan is
 // also the source of the wall labels, inspection cameras and touch guide.
 const X=-39,Z=-86.4,W=12.4,D=8.35,H=4.2,L=4.1,B=2.18,F=9.5,S=13.55,EYE=1.67
@@ -24,11 +24,14 @@ export const mapLanding=i=>innerWidth<innerHeight*.76
  ?[X+(i%2?7.2:-7.2),Z+2.66,.01,i%2?-1.10:1.10,.89,EYE+i*H]
  :[X+(i%2?5.85:-5.85),Z+6.4,.025,i%2?-1.06:1.06,.89,EYE+i*H]
 export const mapStair=i=>[X+(i%2?6.7:-6.7),Z+(i===4?-1.09:i%2?-1.09:1.09),i===4?-.39:.34,i%2?PI/2:-PI/2,.795,EYE+i*H]
+// Full-size square for studio work. Catalogue pieces draw inwards from
+// the edges of this opening, keeping the moulding and mat a constant width.
+export const opening=1.818,centreY=1.815,tabDrop=1.286,tabHeight=.406,tabWidth=.812
 export const frames=Array.from({length:150},(_,i)=>{
  const f=Math.floor(i/30),j=i%30
  const [x,z,n,m]=j<4?[-3.6-2.4*j,D,0,-1]:j<10?[-W,6.25-2.5*(j-4),1,0]:
     j<20?[-10.8+2.4*(j-10),-D,0,1]:j<26?[W,-6.25+2.5*(j-20),-1,0]:[10.8-(j-26)*2.4,D,0,-1]
- return {i,f,x,z,n,m,key:mountID(i),view:[X+x+n*2.68,Z+z+m*2.68,.005,Math.atan2(n,m),.872,EYE+f*H]}
+ return {i,f,x,z,n,m,key:mountID(i),view:[X+x+n*2.68,Z+z+m*2.68,-.031,Math.atan2(n,m),.78,EYE+f*H]}
 })
 export const localMap=(x,z)=>[x-X,z-Z]
 export function sameSpace([x,z,,,,y],slot){
@@ -142,16 +145,24 @@ export function buildMap(E){
    }
    for(const {i,x,z,n,m,key} of frames.slice(f*30,f*30+30)){
      if(!bySlot.has(i))continue
-     // Shadow gap, powder-coated aluminium surround and a white float mount.
+     // One geometry group each for the surround and the touch plaque.
+     E.setZone('case'+i+'_mind')
      const mat=(d,w,low,h,col,tex=80,k=27,name='',rect=uv)=>face(x+n*d,y+low,z+m*d,n,m,w,h,tex,col,k,name,rect,[0,0,w,h])
-     mat(.009,1.927,.691,1.919,[.77,.78,.79])
-     box(x+n*.043,y+1.657,z+m*.043,m?1.869:.072,1.869,n?1.869:.072,[.65,.67,.68])
-     mat(.084,1.857,.729,1.857,[.305,.317,.32])
+     const mid=centreY-.045
+     const rail=(d,w,tint)=>mat(d,w,mid-w/2,w,tint)
+     rail(.006,2.018,[.78,.78,.78])
+     rail(.011,1.992,[.53,.53,.53])
+     box(x+n*.053,y+mid,z+m*.053,m?1.966:.088,1.966,n?1.966:.088,[.092,.092,.092])
+     rail(.099,1.963,[.215,.215,.215])
+     rail(.103,1.947,[.053,.053,.053])
+     rail(.107,1.855,[.24,.24,.24])
+     rail(.111,1.842,[.035,.035,.035])
      names[key]=mtmTitle+' · '+serial(i)+' · '+sheet[f]
-     targets[key]=[.909,.909]
-     mat(.09,1.818,.748,1.818,bg,TILE+1,38,key)
+     targets[key]=[opening/2,opening/2]
+     mat(.115,opening,mid-opening/2,opening,bg,TILE+1,38,key)
      const row=Math.floor(i/10),u=(i%10)*.1,v=1-(row+1)/15
-     mat(.026,.57,.437,.19,bg,TILE+2,27,'',[u,v,u+.1,v+1/15])
+     mat(.024,tabWidth,mid-tabDrop-tabHeight/2,tabHeight,bg,TILE+2,27,'',[u,v,u+.1,v+1/15])
+     E.setZone('mind')
      const q=x+n*1.39,r=z+m*1.39
      box(q,y+3.785,r,.097,.168,.097,[.51,.535,.55])
      box(q,y+3.69,r,.148,.13,.148,[.81,.83,.84])
@@ -377,15 +388,23 @@ export function mapMaterials(canvas){
    g.fillStyle='#bfcbcd';g.fillRect(8,8,12,1.5);g.fillRect(8,8,1.5,12)
    g.translate(512,0);g.rotate(PI/2)
  }
- g=tile(1800,900,'#f9f9f7')
+ // Left half is a standalone number for editable mounts. On the right,
+ // a raised index finger and tap marks identify a live exhibition link.
+ g=tile(2000,1500,'#111')
+ const hand=new Path2D('M36 56V32C36 23 48 23 48 32V48V43C49 36 60 37 60 44V50V46C61 40 72 41 72 48V54V51C73 45 84 46 84 54V65C84 73 81 78 77 83L76 90H42L41 84L20 62C14 54 22 47 29 52L36 58Z')
  for(let i=0;i<150;i++){
-    const x=(i%10)*180,y=Math.floor(i/10)*60+30
-    g.fillStyle='#111';g.fillRect(x+1,y-29,178,58)
-    if(!bySlot.has(i)){text(g,serial(i),x+90,y+1,39,'#fff','center');continue}
-    text(g,serial(i),x+61,y+1,39,'#fff','center')
-    g.fillStyle='#fff';g.fillRect(x+119,y-26,57,52)
-    g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(x+147,y,19,0,tau);g.stroke()
-    text(g,'i',x+147,y+1,32,'#111','center')
+    const x=(i%10)*200,y=Math.floor(i/10)*100
+    text(g,serial(i),x+50,y+52,40,'#fff','center',750,87)
+    g.save()
+    g.translate(x+100,y)
+    g.fillStyle='#fff';g.fillRect(0,3,97,94)
+    g.lineJoin=g.lineCap='round';g.strokeStyle='#101010';g.lineWidth=5
+    g.stroke(hand)
+    g.beginPath()
+    for(const [x1,y1,x2,y2] of [[42,10,42,17],[20,17,26,23],[13,35,22,35],[64,17,58,23]]){
+      g.moveTo(x1,y1);g.lineTo(x2,y2)
+    }
+    g.stroke();g.restore()
  }
  g=tile(1800,250,ink)
  g.fillStyle=fire;g.fillRect(0,0,1800,9)

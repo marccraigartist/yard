@@ -1,5 +1,5 @@
-import {works,exhibition} from './catalogue.js'
-import {serial,sheet,levelName} from './mind.js?v=mtm1'
+import {works,exhibition} from './catalogue.js?v=mtm2'
+import {serial,sheet,levelName} from './mind.js?v=mtm2'
 
 export function createGuide(engine,enter,focus,stop){
  const tab=document.createElement('button')
@@ -122,7 +122,7 @@ export function createGuide(engine,enter,focus,stop){
  function hud(near){
    tab.hidden=!near||!exhibition.enabled
    if(tab.hidden)return
-   const label=engine.mind?'Browse 100 artworks':'Enter exhibition'
+   const label=engine.mind?'Browse '+works.length+' artworks':'Enter exhibition'
    if(tab.textContent!==label)tab.textContent=label
  }
  function tap(e){

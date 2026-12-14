@@ -1,11 +1,11 @@
-import {createGuide} from './exhibition.js'
-import {works} from './catalogue.js'
+import {createGuide} from './exhibition.js?v=mtm2'
+import {works} from './catalogue.js?v=mtm2'
 import {cityIndex} from './plan.js'
 import {cityView,cityEntry,inUnit,atCity,cityLabel,floorNames,sideView,railHall,loft} from './city.js'
 import {cars,carView,cabView,stairView,crossView,onDeck,climbing,inStairs,trackLabel,passView,passDuration} from './link-route.js'
 import {inSeven,room7,streetView,diskView,thresholdView,shadowView,peakView,names7,landmarks,ride7,duration7} from './max7-walk.js'
 import {inAlaska,onBridge,bridgeViews,routeView,routeLength,crossStart,crossEnd} from './digitapolis.js'
-import {byMap,mapViews,mapLanding,frames,mapFloor,sheet,levelName} from './mind.js?v=mtm1'
+import {byMap,mapViews,mapLanding,frames,mapFloor,sheet,levelName} from './mind.js?v=mtm2'
 import {atRites,underShell,ritesView,alaska,chile} from './rites.js'
 import {location as saLocation,saatchiView,stops,floors as saFloors,rooms} from './saatchi.js'
 import {map} from './atlas.js'
@@ -16,7 +16,7 @@ import {views,nearPark} from './skate.js'
 import {inArk,bone,arkEntry,arkAerial,trackEnd,scratchEnd,bucketEntry,toRoller,rollerView,exitView,boneTour,pasteTour} from './crossings.js'
 import {arkIndex,galleryIndex,skateIndex,paradiseIndex,mazeIndex,showIndex,saatchiIndex,ritesIndex,mindIndex,digiIndex,sevenIndex,linkIndex} from './plan.js'
 import icons from './icons.js'
-import {engine as E,venues,clamp} from './engine.js?v=mtm1'
+import {engine as E,venues,clamp} from './engine.js?v=mtm2'
 import {itIndex,gdIndex,cinemaIndex} from './plan.js'
 import {spot as skySpot,it,goddess,towers,links,closest,movie,windowView,guided,durationSky,roomView,bridgeView} from './sky-route.js'
 import {spiralRide} from './tower-spiral.js'
@@ -81,7 +81,16 @@ function atMap(){
  return E.mind||!E.building&&!E.gallery&&(byMap(x,z)||E.venue===mindIndex&&x> -59&&x< -20&&z< -39)
 }
 const currentSheet=()=>E.mind?mapFloor(E.position.y):0
-const focusMount=i=>visit(mindIndex,frames[(i+150)%150].view)
+function focusMount(i){
+ const view=frames[(i+150)%150].view.slice()
+ const {clientWidth:w,clientHeight:h}=E.canvas
+ // Allow space for the floor selector, the hand and the lower controls.
+ // The full surround is 1.97m wide and the whole display is 2.48m high.
+ const margin=innerHeight<=530?69:w<=600?162:89
+ const half=Math.min(Math.tan(47*Math.PI/180),Math.max(.495,.74*h/w))
+ view[4]=clamp(Math.min(half*(1-2*margin/h)/.49,half*w/h*2.08),.42,1.25)
+ visit(mindIndex,view)
+}
 const enterMap=()=>visit(mindIndex,mapLanding(0))
 const mapGuide=createGuide(E,enterMap,focusMount,clearInput)
 function atSky(){
@@ -334,7 +343,7 @@ function guide(){
    add('Connections',jump('From the yard',saatchiView('yard')),span(3,true),jump('To the Ark',[85.58,65.6,.055,0,.79,10.77],arkIndex),['Sky walk to ITVOIDS',()=>skyWalkTour(true)])
    break
  case mindIndex:
-   add('Exhibition',['Enter gallery',enterMap],['Browse 100 artworks',()=>mapGuide.browse()])
+   add('Exhibition',['Enter gallery',enterMap],['Browse '+works.length+' artworks',()=>mapGuide.browse()])
    add('Floors',jump('Entrance',mapViews.door),...sheet.map((s,k)=>jump(levelName(k)+' · '+s,mapLanding(k))),jump('Roof',mapViews.summit))
    break
  case digiIndex:case ritesIndex:{
@@ -530,11 +539,15 @@ function tick(now){
      else if(location.hash==='#two-spirals')pairedTour()
      else if(location.hash==='#mind-the-map')visit(mindIndex)
      else if(location.hash==='#mind-inside')enterMap()
-     else if(/^#mind-art-(?:0?[1-9]|[1-9]\d|100)$/.test(location.hash))focusMount(works[+location.hash.split('-').at(-1)-1].slot)
+     else if(/^#mind-art-\d{1,3}$/.test(location.hash)){
+       const work=works.find(w=>w.index===Number(location.hash.slice(10))-1)
+       if(work)focusMount(work.slot)
+       else enterMap()
+     }
      else if(location.hash==='#mind-roof')visit(mindIndex,mapViews.summit)
      else if(/^#mind-\d{3}$/.test(location.hash)&&+location.hash.slice(-3)>0&&+location.hash.slice(-3)<=150){
        const start=+location.hash.slice(-3)-1
-       focusMount(works.find(w=>w.slot>=start).slot)
+       focusMount((works.find(w=>w.slot>=start)||works[0]).slot)
      }
      else if(location.hash==='#earth-rites'||location.hash==='#valdivia')visit(ritesIndex)
      else if(location.hash==='#rosebud')visit(ritesIndex,ritesView('crown'))

@@ -32,7 +32,7 @@ body.edit #mapTab,body.focus #mapTab{display:none}
 #exhibition .mtGrid p{grid-column:1/-1;color:#333}
 #exhibition .mtWork{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 37%;grid-template-rows:100%;overflow:auto}
 #exhibition .mtImage{display:grid;place-items:center;background:#f3f3f1;padding:clamp(12px,2.3vw,32px);min-height:0;min-width:0;grid-template:100% / 100%}
-#exhibition .mtImage img{width:100%;height:100%;object-fit:contain}
+#exhibition .mtImage img{display:block;width:auto;height:auto;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;border:clamp(5px,.78vw,10px) solid #181818;background:#fffefa;padding:clamp(8px,1.3vw,19px);box-shadow:0 1px 2px #0005,0 5px 15px #0002}
 #exhibition .mtText{align-self:center;min-width:0;padding:clamp(18px,2.2vw,32px)}
 #exhibition small{font:600 12px/1.4 Inter,Arial,sans-serif;color:#585858;white-space:pre-wrap;font-variant-numeric:tabular-nums}
 #exhibition h2{margin:18px 0 10px;font:800 clamp(26px,3.4vw,45px)/.99 Barlow,Impact,sans-serif;overflow-wrap:anywhere;letter-spacing:-.01em;color:#111}

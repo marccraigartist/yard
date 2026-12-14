@@ -1,4 +1,4 @@
-import {createHanging} from './hanging.js'
+import {createHanging} from './hanging.js?v=mtm2'
 import {cityWalk,cityEntry,cityMaterials} from './city.js'
 import {towers,skyWalk,spot as skySpot} from './sky-route.js'
 import {skyMaterials,refreshFilm} from './sky-film.js'
@@ -9,7 +9,7 @@ import {along,climbing,onDeck,trackWalk,trainKey,half,inStairs,stairView} from '
 import {sevenMaterials} from './max7.js'
 import {nearSeven,inSeven,sevenWalk,streetView,maxCam,centre} from './max7-walk.js'
 import {bridgeMaterials,pairedWalk,onBridge} from './digitapolis.js'
-import {mapMaterials,mapCam,mapViews,mapWalk,mapFloor,inMap,mountNo} from './mind.js?v=mtm1'
+import {mapMaterials,mapCam,mapViews,mapWalk,mapFloor,inMap,mountNo} from './mind.js?v=mtm2'
 import {ritesMaterials,insideRites,ritesView,alaska} from './rites.js'
 import {saatchiMaterials,inSaatchi,saatchiWalk,yardView} from './saatchi.js'
 import {livery} from './livery.js'
@@ -19,7 +19,7 @@ import {mazeMaterials} from './maze.js'
 import {gallery,paradise,atParadise,galleryWalk,atGallery,galleryMaterials} from './gallery.js'
 import * as T from './three.module.min.js'
 import {vertexShader,fragmentShader} from './shader.js'
-import {generate} from './architecture.js?v=mtm1'
+import {generate} from './architecture.js?v=mtm2'
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 export const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
 // A very wide, straight-up view for the complete ceiling print.
@@ -144,7 +144,7 @@ export const engine={
     let [x,z,pitch,yaw,zoom,y]=v
     if((Math.max(Math.abs(x),Math.abs(z))>edge-.28))return
     approach=false;cam.position.x=x;cam.position.z=z;this.raise(y)
-    cam.rotation.set(clamp(pitch,-1.56,1.56),yaw,0,'YXZ');cam.zoom=clamp(zoom,venues[mode]?.thames?.42:mode===showIndex||venues[mode]?.seven||venues[mode]?.rites||this.rites?.68:.78,2.8);dirty=true
+    cam.rotation.set(clamp(pitch,-1.56,1.56),yaw,0,'YXZ');cam.zoom=clamp(zoom,(venues[mode]?.thames||venues[mode]?.mind)?.42:mode===showIndex||venues[mode]?.seven||venues[mode]?.rites||this.rites?.68:.78,2.8);dirty=true
     if(ceilingPose(cam.position,pitch)){
        cam.rotation.x=Math.PI/2
        cam.zoom=clamp(zoom,.85,10)
@@ -177,7 +177,7 @@ export const engine={
  zoom(delta){
     approach=false
     if(ceilingPose(cam.position,cam.rotation.x))cam.zoom=clamp(cam.zoom*delta,.85,10)
-    else cam.zoom=clamp(cam.zoom*delta,venues[mode]?.thames?.42:mode===showIndex||venues[mode]?.seven||venues[mode]?.rites?.68:.78,2.8)
+    else cam.zoom=clamp(cam.zoom*delta,(venues[mode]?.thames||venues[mode]?.mind)?.42:mode===showIndex||venues[mode]?.seven||venues[mode]?.rites?.68:.78,2.8)
     dirty=true
  },
  walk(s,f){
@@ -319,7 +319,7 @@ export const engine={
    const indoors=inside&&cam.position.z< -78.1
    for(let m of all){
      m.visible=true
-     if(m.unhung){m.visible=false;continue}
+     if(m.unhung||m.mountFloor!==undefined&&inside&&Math.abs(m.mountFloor-level)>1){m.visible=false;continue}
      if(m.userData.key?.startsWith('mtm')){
        const floor=Math.floor(mountNo(m.userData.key)/30)
        const stair=inside&&Math.abs(cam.position.x+39)<4.4&&Math.abs(cam.position.z+86.4)<2.24

@@ -10,7 +10,7 @@ Choose **Go to** to find a place by name or select its pin on the map. Inside a 
 
 ## MIND THE MAP
 
-[Enter the exhibition](https://marccraigartist.github.io/yard/#mind-inside) at ground level. Tap a picture or its black and white wall label to see the original and print listings. Browse works by title, artist, floor or wall number. Use **See on wall** to walk up to the selected piece.
+[Enter the exhibition](https://marccraigartist.github.io/yard/#mind-inside) at ground level. Tap a picture or the black-and-white hand underneath it to see the original and print listings. Browse works by title, artist, floor or wall number. Use **See on wall** to walk up to the selected piece.
 
 The hanging plan in `catalogue.js` pairs 100 originals with their A3 prints. The gallery requests display images directly from the ITVOIDS Big Cartel shop as you change floors. Each storey retains its original wall numbering. Direct links use `#mind-art-1` through `#mind-art-100` in exhibition order.
 
