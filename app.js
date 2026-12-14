@@ -276,6 +276,16 @@ function showMenu(m,title,body,cl=''){
  pop.innerHTML=closeTitle(title)+body;pop.hidden=false;pop.className='glass '+cl;pop.scrollTop=0;menu=m
  pop.querySelector('.close').onclick=closePop
 }
+// Widen the arrival shot on landscape screens, leaving the overhead
+// sign clear of the floor selector and both adjacent frames in view.
+function passageView(pose){
+ const {clientWidth:w,clientHeight:h}=E.canvas
+ const t=clamp((w/h-.76)/.48,0,1)
+ const view=pose.slice()
+ view[0]+=t*(pose===fromMap?-2.38:1.72)
+ view[2]+=(pose===fromMap?.048:.035)*t
+ return view
+}
 function passageMenu(){
  if(menu==='passage')return closePop()
  showMenu('passage','Glass gangway','<div class="menu">'+button('towardMap','Footprints','MIND THE MAP · Woodland')+button('towardCC','Footprints','CHOPPERCHUNKY · Floor 2')+'</div>','galleryPanel')
@@ -289,7 +299,7 @@ function routeTools(){
 }
 function routeEvents(){
  on('yardGround',()=>visit(0))
- on('yardLink',()=>visit(mindIndex,fromMap))
+ on('yardLink',()=>visit(mindIndex,passageView(fromMap)))
  const input=$('findVenue')
  const entries=Q('button[data-to],#mapSkyWalk,#yardGround,#yardLink',pop)
  const keywords={0:'street entrance start walking on foot',3:'tunnel viaduct',11:'intercity train locomotive atrium',17:'bones whale leake street animals',18:'tower spiral',19:'morse tower spiral',20:'chopper',22:'paint bucket roller',24:exhibits.map(e=>e.name).join(' '),25:'saatchi gallery 12 14',26:'chile earthquake spiral earth rites',28:'alaska earthquake spiral earth rites',29:'glass helix shadow liminus',30:'train platform raised track',31:'film video walker panorama atat'}
@@ -340,7 +350,7 @@ function mapMenu(f=currentSheet(),redraw=false){
  on('sheetSteps',()=>visit(mindIndex,mapStair(f)))
  on('sheetOutside',()=>visit(mindIndex))
  on('sheetRoof',()=>visit(mindIndex,mapViews.summit))
- on('sheetLink',()=>visit(mindIndex,fromMap))
+ on('sheetLink',()=>visit(mindIndex,passageView(fromMap)))
  on('sheetDoor',()=>visit(mindIndex,mapViews.door))
  if(mindPoint)on('leaveMind',()=>visit(mindPoint.spot,mindPoint.view))
 }
@@ -596,7 +606,7 @@ function galleryLevels(){
  if(galleryPoint)on('galleryReturn',()=>visit(galleryPoint.spot,galleryPoint.view))
  on('frontView',()=>visit(index))
  on('teeth',()=>visit(index,[gallery.x,-69,.19,0,.79,1.67]))
- on('ccLink',()=>visit(galleryIndex,fromChopper))
+ on('ccLink',()=>visit(galleryIndex,passageView(fromChopper)))
  on('mazeFromGallery',()=>visit(mazeIndex,[E.maze.l-1.26,E.maze.west,.04,-Math.PI/2,1,1.67]))
  Q('[data-gallery]',pop).forEach(b=>b.onclick=()=>visit(index,landing(+b.dataset.gallery)))
 }
@@ -785,8 +795,8 @@ function tick(now){
      else if(location.hash==='#glass-bridge')visit(digiIndex,bridgeViews.crossing)
      else if(location.hash==='#crossing')pairedTour(crossStart,crossEnd)
      else if(location.hash==='#two-spirals')pairedTour()
-     else if(location.hash==='#map-bridge')visit(mindIndex,fromMap)
-     else if(location.hash==='#chopper-bridge')visit(galleryIndex,fromChopper)
+     else if(location.hash==='#map-bridge')visit(mindIndex,passageView(fromMap))
+     else if(location.hash==='#chopper-bridge')visit(galleryIndex,passageView(fromChopper))
      else if(location.hash==='#mind-the-map')visit(mindIndex)
      else if(location.hash==='#mind-inside')enterMap()
      else if(/^#mind-art-\d{1,3}$/.test(location.hash)){
