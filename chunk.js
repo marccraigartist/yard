@@ -1,5 +1,5 @@
 import {tools,ink,snow,tau} from './sculpt.js'
-import {gallery} from './gallery.js'
+import {gallery} from './gallery.js?v=link1'
 // A four-storey party monster with a crown of salvaged neon pipes.
 // The colourful ceramic facing sits beneath every existing paint layer.
 export function buildChunk(E){
@@ -10,8 +10,23 @@ export function buildChunk(E){
  const dot=(x,y,z,r,col)=>orb(p(x,y,z),r,r,r,col,17,12)
  for(let [i,y] of [4.82,8.23,12.04,16.44].entries()){
     const shift=i%2?.43:-.43
-    rect(...p(shift,y,-10.36),17.07,.54,23.44,ink)
-    rect(...p(shift,y+.079,-10.31),17.17,.29,23.48,c[i],17)
+    // Leave a clear gap in the western neon belt at the upper doorway.
+    const belt=(h,z,w,t,d,col,k=20)=>{
+      const piece=(a,b,l,r)=>rect(...p((a+b)/2,h,(l+r)/2),b-a,t,r-l,col,k)
+      const l=shift-w/2,r=shift+w/2
+      // Follow the brick skins so the band never crosses a gallery floor.
+      const near=z+d/2,far=z-d/2
+      piece(l,r,-.115,near)
+      piece(l,r,far,-21.89)
+      piece(7.89,r,-21.89,-.115)
+      if(i)piece(l,-7.89,-21.89,-.115)
+      else{
+        piece(l,-7.89,-21.89,-8.54)
+        piece(l,-7.89,-5.96,-.115)
+      }
+    }
+    belt(y,-10.36,17.07,.54,23.44,ink)
+    belt(y+.079,-10.31,17.17,.29,23.48,c[i],17)
     for(let j=0;j<13;j++)dot(-7.5+1.25*j+shift,y+.1,1.47,.112,c[(j+3)%5])
  }
  for(let s of [-1,1]){

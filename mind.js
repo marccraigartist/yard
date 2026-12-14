@@ -1,4 +1,4 @@
-import {bySlot,exhibition} from './catalogue.js?v=mtm2'
+import {bySlot,exhibition} from './catalogue.js?v=link1'
 // MIND THE MAP. North is -Z, lengths are in metres. The hanging plan is
 // also the source of the wall labels, inspection cameras and touch guide.
 const X=-39,Z=-86.4,W=12.4,D=8.35,H=4.2,L=4.1,B=2.18,F=9.5,S=13.55,EYE=1.67
@@ -29,10 +29,16 @@ export const mapStair=i=>[X+(i%2?6.7:-6.7),Z+(i===4?-1.09:i%2?-1.09:1.09),i===4?
 export const opening=1.818,centreY=1.815,tabDrop=1.286,tabHeight=.406,tabWidth=.812
 export const frames=Array.from({length:150},(_,i)=>{
  const f=Math.floor(i/30),j=i%30
- const [x,z,n,m]=j<4?[-3.6-2.4*j,D,0,-1]:j<10?[-W,6.25-2.5*(j-4),1,0]:
+ const [x,z,n,m]=i===54?[0,D,0,-1]:j<4?[-3.6-2.4*j,D,0,-1]:j<10?[-W,6.25-2.5*(j-4),1,0]:
     j<20?[-10.8+2.4*(j-10),-D,0,1]:j<26?[W,-6.25+2.5*(j-20),-1,0]:[10.8-(j-26)*2.4,D,0,-1]
  return {i,f,x,z,n,m,key:mountID(i),view:[X+x+n*2.68,Z+z+m*2.68,-.031,Math.atan2(n,m),.78,EYE+f*H]}
 })
+// Openings are shared between the inner wall, the deep reveals and the
+// outer glazing. Position 055 moves to the south wall to keep it usable.
+const apertures=frames.filter(a=>!bySlot.has(a.i)&&a.i!==54)
+ .map(a=>({...a,half:.89,lo:.54,hi:3.03}))
+apertures.push({x:W,z:3.75,n:-1,m:0,f:1,door:true,half:1.24,lo:0,hi:3.11})
+apertures.sort((a,b)=>a.f-b.f)
 export const localMap=(x,z)=>[x-X,z-Z]
 export function sameSpace([x,z,,,,y],slot){
  const [u,v,,,,w]=slot.view
@@ -128,8 +134,33 @@ export function buildMap(E){
    const border=(x,z,n,m,w,tag)=>{
      const id='mapWall'+f+tag
      names[id]=sheet[f]+' · '+tag;targets[id]=[w/2,1.68]
-     face(x,y,z,n,m,w,H,80,snow,35,id,uv,[0,0,w,H])
-     face(x+n*.01,y,z+m*.01,n,m,w,.064,80,[.66,.676,.69])
+     // Keep paint coordinates relative to the entire wall across every opening.
+     const pier=(a,b,lo,hi)=>{
+       if(b<=a||hi<=lo)return
+       const t=(a+b-w)/2
+       face(x+t*m,y+lo,z-t*n,n,m,b-a,hi-lo,80,snow,35,id,[a/w,lo/H,b/w,hi/H],[a,lo,b,hi])
+       if(!lo)face(x+t*m+n*.01,y,z-t*n+m*.01,n,m,b-a,.064,80,[.66,.676,.69])
+     }
+     const cuts=apertures.filter(a=>a.f===f&&a.n===n&&a.m===m)
+       .map(a=>({...a,t:w/2+(a.x-x)*m-(a.z-z)*n})).filter(a=>a.t>0&&a.t<w).sort((a,b)=>a.t-b.t)
+     let start=0
+     for(const {x:u,z:v,t,half,lo,hi,door,i} of cuts){
+       pier(start,t-half,0,H);pier(t-half,t+half,0,lo);pier(t-half,t+half,hi,H)
+       start=t+half
+       const reveal=(offset,d,h,width,depth,height,col)=>
+          box(u+offset*m-n*d,y+h,v-offset*n-m*d,m?width:depth,height,n?width:depth,col)
+       for(const s of [-1,1]){
+         reveal(s*(half+.042),.592,(lo+hi)/2,.088,1.217,hi-lo+.08,graphite)
+         reveal(s*(half-.02),.024,(lo+hi)/2,.045,.089,hi-lo,[.48,.53,.55])
+       }
+       reveal(0,.593,hi+.027,2*half,1.22,.058,graphite)
+       if(door)continue
+       reveal(0,.53,lo-.042,2*half+.13,1.353,.094,graphite)
+       reveal(0,.49,lo+.005,2*half+.14,1.30,.025,[.77,.81,.82])
+       reveal(0,.14,hi-.441,half*2,.099,.037,graphite)
+       face(u-n*.155,y+lo,v-m*.155,n,m,2*half,hi-lo,62,[.63,.81,.89],42)
+     }
+     pier(start,w,0,H)
      // Recessed linear lighting and a narrow shadow return.
      let a=x+n*1.38,b=z+m*1.38
      const strip=(r,wid,col,d)=>box(a,y+3.91-d,b,m?w:wid,r,n?w:wid,col)
@@ -263,16 +294,28 @@ function exterior({quad,targets,names},face,box,flat){
    const w=hypot(A.x-B.x,A.z-B.z)
    const gate=A.z===F&&abs((A.x+B.x)*.5)<2.22
    const h=gate?3.18:.025
-   quad(at(A,h),at(B,h),at(B,21.39),at(A,21.39),80,glass,39,shell,[0,0,1,1],[run,h,run+w,21.39])
-   run+=w
-   if(i%4===0){
-     const d=.17
-     let L={...A,x:A.x-d*(B.x-A.x),z:A.z-d*(B.z-A.z)}
-     quad(at(L,h,.041),at(A,h,.041),at(A,21.39,.041),at(L,21.39,.041),80,graphite,40)
-     quad(at(A,h,.086),at(A,h),at(A,21.39),at(A,21.39,.086),80,edge,40)
+   const midX=(A.x+B.x)/2,midZ=(A.z+B.z)/2
+   const cuts=apertures.filter(({n,m,x,z,half})=>n?
+     -midX*n>W&&abs(midZ-z)<half+.121:-midZ*m>D&&abs(midX-x)<half+.122)
+   const strip=(a,b)=>{
+     if(b<=a)return
+     quad(at(A,a),at(B,a),at(B,b),at(A,b),80,glass,39,shell,[0,a/21.39,1,b/21.39],[run,a,run+w,b])
+     if(i%4===0){
+       const d=.17,L={...A,x:A.x-d*(B.x-A.x),z:A.z-d*(B.z-A.z)}
+       quad(at(L,a,.041),at(A,a,.041),at(A,b,.041),at(L,b,.041),80,graphite,40)
+       quad(at(A,a,.086),at(A,a),at(A,b),at(A,b,.086),80,edge,40)
+     }
    }
+   let bottom=h
+   for(const {f,lo,hi} of cuts){
+     strip(bottom,f*H+lo+.035)
+     bottom=f*H+hi+.055
+   }
+   strip(bottom,21.39)
+   run+=w
    if(!gate)quad(at(A,.02,.074),at(B,.02,.074),at(B,.325,.074),at(A,.325,.074),80,graphite,40)
    for(let f=0;f<5;f++){
+     if(f<2&&cuts.some(c=>c.door))continue
      for(let j=0;j<4;j++){
        const level=f+j*.19
        const [h,e]=curve(A,level),[k,g]=curve(B,level)
@@ -466,6 +509,7 @@ export function mapMaterials(canvas){
 // exhibition in catalogue order, skipping every reserved number.
 export function hangOrder(layers,start=0){
  const used=new Set(layers.filter(l=>l.img).map(l=>l.key))
+ for(const i of bySlot.keys())used.add(frames[i].key)
  return frames.slice(start).concat(frames.slice(0,start)).filter(s=>!used.has(s.key))
 }
 export function mounted(slot,spot,img,name,image,id){
@@ -484,6 +528,7 @@ export function guidePlan(f,layers,pose){
     const col=side?(x>0?10:1):Math.round(x/2.4+5.5)
     const row=side?Math.round(z/2.5+4.5):z>0?8:1
     const empty=vacant.has(slot)
+    if(empty)return ''
     return '<button data-mount="'+i+'" class="'+(empty?'':'hung ')+(sameSpace(pose,slot)?'here':'')+'" style="grid-area:'+row+' / '+col+'" aria-label="Artwork '+serial(i)+(empty?', empty':', hung')+'">'+serial(i)+'</button>'
  }).join('')
  const n=30-free.filter(b=>b.f===f).length

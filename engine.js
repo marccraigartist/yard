@@ -1,4 +1,5 @@
-import {createHanging} from './hanging.js?v=mtm2'
+import {onGangway,gangwayWalk,gangwaySigns} from './gangway.js?v=link1'
+import {createHanging} from './hanging.js?v=link1'
 import {cityWalk,cityEntry,cityMaterials} from './city.js'
 import {towers,skyWalk,spot as skySpot} from './sky-route.js'
 import {skyMaterials,refreshFilm} from './sky-film.js'
@@ -9,17 +10,17 @@ import {along,climbing,onDeck,trackWalk,trainKey,half,inStairs,stairView} from '
 import {sevenMaterials} from './max7.js'
 import {nearSeven,inSeven,sevenWalk,streetView,maxCam,centre} from './max7-walk.js'
 import {bridgeMaterials,pairedWalk,onBridge} from './digitapolis.js'
-import {mapMaterials,mapCam,mapViews,mapWalk,mapFloor,inMap,mountNo} from './mind.js?v=mtm2'
+import {mapMaterials,mapCam,mapViews,mapWalk,mapFloor,inMap,mountNo} from './mind.js?v=link1'
 import {ritesMaterials,insideRites,ritesView,alaska} from './rites.js'
 import {saatchiMaterials,inSaatchi,saatchiWalk,yardView} from './saatchi.js'
 import {livery} from './livery.js'
 import {onShowground,exhibits,overviewZoom} from './showground.js'
 import {skateWalk,skateMaterials,groundAt,nearPark} from './skate.js'
 import {mazeMaterials} from './maze.js'
-import {gallery,paradise,atParadise,galleryWalk,atGallery,galleryMaterials} from './gallery.js'
+import {gallery,paradise,atParadise,galleryWalk,atGallery,galleryMaterials} from './gallery.js?v=link1'
 import * as T from './three.module.min.js'
 import {vertexShader,fragmentShader} from './shader.js'
-import {generate} from './architecture.js?v=mtm2'
+import {generate} from './architecture.js?v=link1'
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 export const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
 // A very wide, straight-up view for the complete ceiling print.
@@ -35,7 +36,7 @@ const labels=(s)=>{
  for(let i=0;i<7000;i++){ctx.fillStyle=i%4?'#23180140':'#c1c0ac55';ctx.fillRect(Math.random()*512,Math.random()*256,Math.random()*5,Math.random()*5)}
  return c
 }
-import {venues,buildings,edge,showIndex} from './plan.js'
+import {venues,buildings,edge,showIndex,mindIndex,galleryIndex} from './plan.js'
 export {venues}
 import {sunlight,lettering,contacts} from './surfaces.js'
 let shadow,contact
@@ -62,6 +63,7 @@ export const engine={
    base.push(...skateMaterials(canvas,base[1]))
    base.push(...mazeMaterials(canvas,base[1]))
    base.push(livery(canvas),...saatchiMaterials(canvas),...ritesMaterials(canvas),...mapMaterials(canvas),...ritesMaterials(canvas,true),...bridgeMaterials(canvas),...sevenMaterials(canvas),...trainMaterials(canvas),...newMaterials(canvas),...skyMaterials(canvas),...cityMaterials(canvas,base[11]),await load('media/leake-street.webp'))
+   base.push(gangwaySigns(canvas,base.length))
    tiles=base.map((t,i)=>materialMap(t,i<4||i===11||i>=58&&i<=60||i>=67&&i<=71&&i!==70||i===73||i>=78&&i<=80||i===154||i===101||i===103||i===104||i===114||i===191))
    let c=canvas(2,2)
    const gl=c.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'})
@@ -70,7 +72,7 @@ export const engine={
       renderer.setClearColor(0x9bbed6);renderer.autoClear=true
       mirror=new T.WebGLRenderTarget(400,240,{depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
    }else{
-      const {Software}=await import('./software.js')
+      const {Software}=await import('./software.js?v=link1')
       software=new Software(c);software.env=software.pixels(base[4],true)[1]
    }
    root.prepend(c);this.canvas=c;cam=new T.PerspectiveCamera(54,1,.055,355)
@@ -115,7 +117,7 @@ export const engine={
  span(key){return layout.loop[key]},
  get camera(){return cam},
  get building(){const {x,z}=cam.position;return buildings.find(b=>x>b[2]&&x<b[3]&&z>b[4]&&z<b[5])},
- get mind(){return inMap(cam.position.x,cam.position.z)&&cam.position.y<21},
+ get mind(){return !onGangway(cam.position)&&inMap(cam.position.x,cam.position.z)&&cam.position.y<21},
  get rites(){const {x,y,z}=cam.position;return insideRites(x,z,y)||alaska.insideRites(x,z,y)||onBridge(x,y,z)},
  get saatchi(){return inSaatchi(cam.position.x,cam.position.z)},
  get gallery(){return this.paradise||atGallery(cam.position.x,cam.position.z)},
@@ -190,6 +192,12 @@ export const engine={
     }
     const T=towers.find(T=>v?.sky===T.id)
     if(T&&Math.abs(p.x-v.cam[0])<.001&&Math.abs(p.z-v.cam[2])<.001&&Math.abs(p.y-v.cam[1])<.001){this.restore(T.entry);return}
+    const link=gangwayWalk(p,x,z)
+    if(link){
+      p.set(link[0],link[2],link[1])
+      if(!onGangway(p))mode=this.gallery?galleryIndex:mindIndex
+      dirty=true;approach=false;return
+    }
     const sky=skyWalk(p,x,z)
     if(sky){
       p.set(sky[0],sky[2],sky[1])
@@ -313,10 +321,10 @@ export const engine={
    }
    cam.updateProjectionMatrix();cam.updateMatrixWorld();cam.zoom=zoom
    frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
-   const inside=this.mind,level=mapFloor(cam.position.y)
+   const level=mapFloor(cam.position.y)
+   const inside=this.mind||onGangway(cam.position)||(level===1&&this.gallery&&!this.paradise)
    const showEntry=!inside&&cam.position.z> -78.2&&cam.position.y<5&&cam.position.z< -71&&Math.abs(cam.position.x+39)<4
    this.hanging.update(inside?level:showEntry?0:-1,this.pose())
-   const indoors=inside&&cam.position.z< -78.1
    for(let m of all){
      m.visible=true
      if(m.unhung||m.mountFloor!==undefined&&inside&&Math.abs(m.mountFloor-level)>1){m.visible=false;continue}
@@ -325,7 +333,6 @@ export const engine={
        const stair=inside&&Math.abs(cam.position.x+39)<4.4&&Math.abs(cam.position.z+86.4)<2.24
        m.visible=m.visible&&(inside?Math.abs(level-floor)<=(stair?1:0):!floor&&cam.position.z> -78.2&&cam.position.y<10&&cam.position.z< -45&&Math.abs(cam.position.x+39)<36)
      }
-     if(indoors&&level>0&&cam.position.y>6.5&&m.userData.key!=='mapGlass'&&!m.userData.key?.startsWith('mtm')&&!m.userData.key?.startsWith('map')&&!m.userData.k.endsWith('_mind'))m.visible=false
      if(!m.visible||m.userData.key)continue
      let k=m.userData.k
      if(k.endsWith('grass')&&fast)m.visible=false

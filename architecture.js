@@ -1,12 +1,13 @@
+import {buildGangway} from './gangway.js?v=link1'
 import {buildCity} from './city.js'
 import {buildBucket} from './paste.js'
 import {buildSky} from './sky.js'
 import {buildArk} from './ark.js'
-import {buildChunk} from './chunk.js'
+import {buildChunk} from './chunk.js?v=link1'
 import {buildSeven} from './max7.js'
 import {buildCrossing} from './digitapolis.js'
 import {alaska} from './rites.js'
-import {buildMap} from './mind.js?v=mtm2'
+import {buildMap} from './mind.js?v=link1'
 import {buildRites} from './rites.js'
 import {buildSaatchi} from './saatchi.js'
 import {exhibits} from './showground.js'
@@ -16,7 +17,7 @@ import {car} from './cars.js'
 import {bus} from './bus.js'
 import {aircraft} from './aircraft.js'
 import {mazePlan,buildMaze} from './maze.js'
-import {buildGallery} from './gallery.js'
+import {buildGallery} from './gallery.js?v=link1'
 import {buildSkatepark} from './skate.js'
 import {zones} from './skate.js'
 import {buildLink} from './link-train.js'
@@ -429,6 +430,7 @@ export function generate(){
  zone='vehicles';decorate(E,zoneName=>zone=zoneName)
 
  zone='gallery';buildGallery(E);buildChunk(E)
+ zone='gangway';buildGangway(E)
  zone='paradise';buildBucket(E)
  const maze=mazePlan()
  zone='maze';buildMaze(E,maze)

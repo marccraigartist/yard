@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#131415">
 <title>YARD — Walkthrough</title>
-<link rel="stylesheet" href="style.css?v=ground-1">
+<link rel="stylesheet" href="style.css?v=link1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect rx='6' width='32' height='32' fill='%23ffda37'/%3E%3Cpath d='M2 25L10 7h5L7 25zm8 0 8-18h5l-8 18zm8 0 8-18h5l-8 18z'/%3E%3C/svg%3E">
 <meta name="description" content="Walk through Marc Craig’s YARD, an industrial landscape of galleries, trains and sculpture. Explore freely or follow a guided walk.">
 <meta name="author" content="Marc Craig">
@@ -20,12 +20,13 @@
 <header>
   <button class="identity" id="brand" aria-label="YARD overview" title="YARD overview"><span class="mark"></span><strong>YARD</strong></button>
   <span class="sep"></span>
-  <button id="location" title="Explore this location" aria-haspopup="dialog"><i data-i="MapPin"></i><span id="place">Above the rails</span><i data-i="ChevronDown"></i></button>
+  <button id="location" title="Yard map" aria-haspopup="dialog"><i data-i="MapPin"></i><span id="place">Above the rails</span><i data-i="ChevronDown"></i></button>
   <div class="grow"></div>
   <button class="outline" id="tours" aria-label="Guided walks" aria-haspopup="dialog"><i data-i="Footprints"></i><span>Guided walks</span></button>
   <button class="accent" id="goto" aria-haspopup="dialog"><i data-i="Map"></i>Go to<i data-i="ChevronDown"></i></button>
 </header>
 <div id="hud">
+  <section class="glass" id="pop" hidden></section>
   <button id="level" class="glass" hidden><i data-i="Layers"></i><span id="floor"></span><i data-i="ChevronDown"></i></button>
   <nav class="glass" id="tools" aria-label="View">
     <button id="home" aria-label="Reset view" title="Reset view"><i data-i="LocateFixed"></i></button>
@@ -48,5 +49,5 @@
   <button id="previous" class="glass" aria-label="Return to previous place" title="Return to previous place" hidden><i data-i="ArrowLeft"></i><span>Back</span></button>
 </div>
 <dialog id="panel" aria-labelledby="heading"></dialog>
-<script type="module" src="app.js?v=map2"></script>
+<script type="module" src="app.js?v=link1"></script>
 </body></html>

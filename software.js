@@ -45,7 +45,7 @@ export class Software{
    let faces=[],mat=cam.matrixWorldInverse.elements,F=cam.projectionMatrix.elements[5]*H*.5
    let near=.052
    for(let m of meshes){
-     if(m.userData.mat===62&&!m.userData.k.endsWith('_city')&&!m.userData.k.endsWith('_sky')&&!m.userData.k.endsWith('_ark')&&!m.userData.k.endsWith('_paradise')&&!m.userData.k.endsWith('_crossing')&&!m.userData.k.endsWith('_seven')&&!m.userData.key.startsWith('sf'))continue
+     if(m.userData.mat===62&&!m.userData.k.endsWith('_gangway')&&!m.userData.k.endsWith('_mind')&&!m.userData.k.endsWith('_city')&&!m.userData.k.endsWith('_sky')&&!m.userData.k.endsWith('_ark')&&!m.userData.k.endsWith('_paradise')&&!m.userData.k.endsWith('_crossing')&&!m.userData.k.endsWith('_seven')&&!m.userData.key.startsWith('sf'))continue
      const A=m.geometry.attributes,P=A.position.array,UV=A.uv.array,PL=A.plan.array,normal=A.normal.array,tints=A.tint.array,kinds=A.kind.array
      const un=m.material.uniforms,texture=this.pixels(un.tile.value.image,true)
      for(let o=0;o<P.length;o+=12){

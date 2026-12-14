@@ -1,22 +1,23 @@
-import {createGuide} from './exhibition.js?v=mtm2'
-import {works} from './catalogue.js?v=mtm2'
+import {onGangway,fromMap,fromChopper} from './gangway.js?v=link1'
+import {createGuide} from './exhibition.js?v=link1'
+import {works} from './catalogue.js?v=link1'
 import {cityIndex} from './plan.js'
-import {cityView,cityEntry,inUnit,atCity,cityLabel,floorNames,sideView,railHall,loft} from './city.js'
+import {unitStop,cityView,cityEntry,inUnit,atCity,cityLabel,floorNames,sideView,railHall,loft} from './city.js'
 import {cars,carView,cabView,stairView,crossView,onDeck,climbing,inStairs,trackLabel,passView,passDuration} from './link-route.js'
 import {inSeven,room7,streetView,diskView,thresholdView,shadowView,peakView,names7,landmarks,ride7,duration7} from './max7-walk.js'
 import {inAlaska,onBridge,bridgeViews,routeView,routeLength,crossStart,crossEnd} from './digitapolis.js'
-import {byMap,mapViews,mapLanding,frames,mapFloor,sheet,levelName} from './mind.js?v=mtm2'
+import {mtmTitle,mapStair,guidePlan,byMap,mapViews,mapLanding,frames,mapFloor,sheet,levelName} from './mind.js?v=link1'
 import {atRites,underShell,ritesView,alaska,chile} from './rites.js'
-import {location as saLocation,saatchiView,stops,floors as saFloors,rooms} from './saatchi.js'
-import {map} from './atlas.js'
-import {exhibits,onShowground,exhibitView} from './showground.js'
+import {galleryPlan,title as saTitle,location as saLocation,saatchiView,stops,floors as saFloors,rooms} from './saatchi.js'
+import {map} from './atlas.js?v=link1'
+import {atExhibitPose,exhibits,onShowground,exhibitView} from './showground.js'
 import {insideMaze,mazeView} from './maze.js'
-import {gallery,paradise,onPlaza,levelLabel,levels,landing} from './gallery.js'
+import {floorOf,gallery,paradise,onPlaza,levelLabel,levels,landing} from './gallery.js?v=link1'
 import {views,nearPark} from './skate.js'
 import {inArk,bone,arkEntry,arkAerial,trackEnd,scratchEnd,bucketEntry,toRoller,rollerView,exitView,boneTour,pasteTour} from './crossings.js'
 import {arkIndex,galleryIndex,skateIndex,paradiseIndex,mazeIndex,showIndex,saatchiIndex,ritesIndex,mindIndex,digiIndex,sevenIndex,linkIndex} from './plan.js'
 import icons from './icons.js'
-import {engine as E,venues,clamp} from './engine.js?v=mtm2'
+import {engine as E,venues,clamp} from './engine.js?v=link1'
 import {itIndex,gdIndex,cinemaIndex} from './plan.js'
 import {spot as skySpot,it,goddess,towers,links,closest,movie,windowView,guided,durationSky,roomView,bridgeView} from './sky-route.js'
 import {spiralRide} from './tower-spiral.js'
@@ -26,7 +27,6 @@ const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+(icons[name]||ic
 Q('[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i))
 const on=(id,f)=>$(id).onclick=f
 const touch=matchMedia('(pointer: coarse)').matches
-const pad=n=>String(n).padStart(2,'0')
 const loc=()=>({view:E.pose(),spot:E.venue})
 function atPark(){
  const {x,z}=E.position
@@ -77,6 +77,7 @@ function atSeven(){
  return inSeven(x,z,y)||E.venue===sevenIndex&&z>46&&(x< -14&&y>20||x< -56&&!E.building)
 }
 function atMap(){
+ if(onGangway(E.position))return false
  const {x,z}=E.position
  return E.mind||!E.building&&!E.gallery&&(byMap(x,z)||E.venue===mindIndex&&x> -59&&x< -20&&z< -39)
 }
@@ -138,13 +139,10 @@ const groups={
  Views:[15,31,14]
 }
 const order=Object.values(groups).flat()
-const names={17:'The Ark of Extinction',20:'Chopperchunky Gallery',22:'Pasters Paradise',25:'Scratch My Gallery',27:'Mind the Map',29:'SFVFS Gallery'}
-const title=i=>names[i]||venues[i].name
-const tags={0:'ground level street entrance start walking on foot',3:'tunnel viaduct',11:'intercity train locomotive atrium',17:'bones whale leake street animals',18:'tower spiral',19:'morse tower spiral',20:'chopper',22:'paint bucket roller',24:exhibits.map(e=>e.name).join(' '),25:'saatchi gallery 12 14',26:'chile earthquake spiral earth rites',28:'alaska earthquake spiral earth rites',29:'glass helix shadow liminus',30:'train platform raised track',31:'film video walker panorama atat'}
-const num=i=>pad(order.indexOf(i)+1)
 const aerial=()=>[14,15].includes(E.venue)&&E.position.y>17
 function identify(){
  const p=E.position,v=E.venue
+ if(onGangway(p))return [galleryIndex,'Choose direction','Glass gangway']
  if(aerial())return [v]
  const s=atSky()
  if(v===mazeIndex&&atMaze()&&p.x<=58.5)return [mazeIndex,'Maze views']
@@ -172,7 +170,7 @@ function identify(){
 function hud(){
  const [i,label,building]=identify()
  here=i
- const name=building||title(i)
+ const name=building||venues[i].name
  if($('place').textContent!==name)$('place').textContent=name
  mapGuide.hud(i===mindIndex&&!trip)
  $('level').hidden=!label||!!trip
@@ -183,10 +181,21 @@ function hud(){
  $('ground').hidden=!aerial()
 }
 function clearInput(){keys.clear();press.clear();resetJoy()}
-function dismiss(){if(panel.open)panel.close()}
+function dismiss(){closePop();if(panel.open)panel.close()}
 function visit(i,pose=null,remember=true){
  if(!order.includes(i))return
  dismiss()
+ if(remember&&E.venue!==i){
+   const origin=loc()
+   if(i===mindIndex)mindPoint=origin
+   if(i===galleryIndex||i===paradiseIndex)galleryPoint=origin
+   if(i===showIndex)showPoint=origin
+   if(i===mazeIndex)mazePoint=origin
+   if(i===skateIndex)parkPoint=origin
+   if(i===sevenIndex)sevenPoint=origin
+   if(i===saatchiIndex)saatchiPoint=origin
+   if(venues[i].rites&&!venues[E.venue].rites)ritesPoint=origin
+ }
  if(remember){stack.push(loc());if(stack.length>30)stack.shift()}
  trip=null
  E.visit(i,pose)
@@ -219,6 +228,7 @@ function newWalk(which){
  else begin('The bone bridges',arkIndex,31,t=>boneTour(t/31,which==='reverse'))
 }
 function openPanel(name,html,type=''){
+ closePop()
  clearInput()
  panel.className=type
  panel.innerHTML='<div class="caption"><h2 id="heading">'+name+'</h2><button id="close" aria-label="Close">'+icon('X')+'</button></div>'+html
@@ -231,7 +241,7 @@ panel.onclick=e=>{if(e.target===panel){
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()
 }}
 panel.addEventListener('close',clearInput)
-function menu(name,sections,detail=''){
+function dialogMenu(name,sections,detail=''){
  const actions=[]
  let html='<div class="scroll">'+(detail?'<p>'+detail+'</p>':'')
  for(const [label,items] of sections){
@@ -247,7 +257,7 @@ function menu(name,sections,detail=''){
  Q('[data-act]',panel).forEach(b=>b.onclick=()=>{dismiss();actions[b.dataset.act]()})
 }
 function walks(){
- menu('Guided walks',[['',[
+ dialogMenu('Guided walks',[['',[
  ['The glass bridges',()=>skyWalkTour(),'ITVOIDS to Scratch My Gallery'],
  ['The bone bridges',()=>newWalk('forward'),'Thameslink through The Ark of Extinction'],
  ['Two spirals',()=>pairedTour(),'DIGITOPOLIS · Valdivia to Anchorage'],
@@ -256,138 +266,369 @@ function walks(){
  ['Along Thameslink',()=>trainTour(),'Follow the full length of the train']
  ]]],'Pause anywhere or start walking to explore on your own.')
 }
-function goTo(){
- const filters=['All',...Object.keys(groups)]
- const buttons=filters.map((g,j)=>'<button data-group="'+j+'" aria-pressed="'+!j+'">'+g+'</button>').join('')
- const lists=Object.entries(groups).map(([g,list])=>'<section data-area="'+g+'"><h3>'+g+'</h3>'+list.map(i=>'<button data-spot="'+i+'"><span class="badge">'+num(i)+'</span><span>'+title(i)+(i===0?'<small>Ground level</small>':'')+'</span>'+(here===i?icon('MapPin'):icon('ChevronRight'))+'</button>').join('')+'</section>').join('')
- openPanel('Go to','<div class="finder"><div class="search">'+icon('Search')+'<input type="search" id="query" placeholder="Find a place" aria-label="Find a place" autocomplete="off" spellcheck="false"></div><button id="switch">'+icon('Map')+'Map</button></div><div class="tabs">'+buttons+'</div><div class="browser"><div id="list">'+lists+'<div id="empty" hidden>No places found. Try another name.</div></div><div id="plan">'+map(E)+'<div id="key"></div></div></div>','directory')
- const spots=Q('[data-spot]',panel), pins=Q('.pin',panel)
- const glint=i=>{
-   for(const p of pins)p.classList.toggle('hover',Number(p.dataset.to)===i)
-   for(const b of spots)b.classList.toggle('hover',Number(b.dataset.spot)===i)
-   $('key').innerHTML=icon(i===here?'MapPin':'Compass')+'<span>'+(i===here?'Here · ':'')+title(i)+'</span>'
+const button=(id,i,label,cl='outline')=>'<button class="'+cl+'" id="'+id+'">'+icon(i)+label+'</button>'
+const closeTitle=t=>'<div class="title"><h2>'+t+'</h2><button class="close" aria-label="Close">'+icon('X')+'</button></div>'
+const pop=$('pop')
+let menu='',galleryPoint,showPoint,mindPoint,mazePoint,parkPoint,sevenPoint,saatchiPoint,ritesPoint
+function closePop(){pop.hidden=true;menu=''}
+function showMenu(m,title,body,cl=''){
+ clearInput()
+ pop.innerHTML=closeTitle(title)+body;pop.hidden=false;pop.className='glass '+cl;pop.scrollTop=0;menu=m
+ pop.querySelector('.close').onclick=closePop
+}
+function passageMenu(){
+ if(menu==='passage')return closePop()
+ showMenu('passage','Glass gangway','<div class="menu">'+button('towardMap','Footprints','MIND THE MAP · Woodland')+button('towardCC','Footprints','CHOPPERCHUNKY · Floor 2')+'</div>','galleryPanel')
+ const [x,z,,,,y]=E.pose()
+ on('towardMap',()=>visit(mindIndex,[x,z,-.08,Math.PI/2,.86,y]))
+ on('towardCC',()=>visit(galleryIndex,[x,z,-.08,-Math.PI/2,.86,y]))
+}
+function routeTools(){
+ return '<div class="routeTools"><input id="findVenue" type="search" placeholder="Find a place" aria-label="Find a place" autocomplete="off" spellcheck="false">'+
+   button('yardGround','Footprints','Ground level','outline')+button('yardLink','Footprints','Glass gangway','outline')+'</div><p id="noVenue" hidden>No matching places</p>'
+}
+function routeEvents(){
+ on('yardGround',()=>visit(0))
+ on('yardLink',()=>visit(mindIndex,fromMap))
+ const input=$('findVenue')
+ const entries=Q('button[data-to],#mapSkyWalk,#yardGround,#yardLink',pop)
+ const keywords={0:'street entrance start walking on foot',3:'tunnel viaduct',11:'intercity train locomotive atrium',17:'bones whale leake street animals',18:'tower spiral',19:'morse tower spiral',20:'chopper',22:'paint bucket roller',24:exhibits.map(e=>e.name).join(' '),25:'saatchi gallery 12 14',26:'chile earthquake spiral earth rites',28:'alaska earthquake spiral earth rites',29:'glass helix shadow liminus',30:'train platform raised track',31:'film video walker panorama atat'}
+ input.oninput=()=>{
+   const q=input.value.toLowerCase().trim().split(/\s+/)
+   let count=0
+   for(const b of entries){
+     const name=b.textContent+' '+(keywords[b.dataset.to]||'')+(b.id==='yardLink'?' bridge woodland mind the map chopperchunky':'')
+     b.hidden=!q.every(part=>name.toLowerCase().includes(part))
+     if(!b.hidden)count++
+   }
+   $('noVenue').hidden=count!==0
+   pop.classList.toggle('filtering',!!q[0])
  }
- let group=0
- function filter(){
-   const area=filters[group], q=$('query').value.trim().toLowerCase().split(/\s+/)
-   const visible=i=>(!group||groups[area].includes(i))&&q.every(term=>(title(i)+' '+num(i)+' '+(tags[i]||'')).toLowerCase().includes(term))
-   for(const b of spots)b.hidden=!visible(+b.dataset.spot)
-   Q('[data-area]').forEach(s=>s.hidden=!s.querySelector('button:not([hidden])'))
-   for(const p of pins){const on=visible(+p.dataset.to);p.classList.toggle('dim',!on);p.setAttribute('tabindex',on?'0':'-1')}
-   $('list').scrollTop=0
-   const first=spots.find(b=>!b.hidden)
-   $('empty').hidden=!!first
-   glint(!first||visible(here)?here:+first.dataset.spot)
-   if(!first)$('key').textContent='No places found'
+ input.onkeydown=e=>{
+   if(e.key==='Enter'){
+     const found=Array.from(entries).filter(b=>!b.hidden)
+     const q=input.value.trim().toLowerCase()
+     const exact=found.find(b=>(venues[b.dataset.to]?.name||b.textContent).toLowerCase().includes(q))
+     if(q)(exact||found[0])?.click()
+   }
+   if(e.key==='Escape')closePop()
+   e.stopPropagation()
  }
- for(const b of spots){
-   const i=+b.dataset.spot
-   b.onclick=()=>i===mindIndex?enterMap():visit(i)
-   b.onpointerenter=b.onfocus=()=>glint(i)
+}
+function places(){
+ if(menu==='places')return closePop()
+ const legend='<b class="dot">●</b> You are here &nbsp; · &nbsp; '
+ const featured=[cityIndex,gdIndex,itIndex,cinemaIndex,arkIndex,paradiseIndex,showIndex,galleryIndex,linkIndex,saatchiIndex,mazeIndex,skateIndex,ritesIndex,digiIndex,mindIndex,sevenIndex].map(i=>
+    '<button class="outline wide galleryLink" data-to="'+i+'"><span class="num">'+(i+1)+'</span>'+venues[i].name+'</button>').join('')
+ showMenu('places','Yard map',routeTools()+'<div class="atlas"><div><div class="featured">'+button('mapSkyWalk','Footprints','Walk the four bridges','wide pairTrip')+featured+'</div>'+map(E)+'<p>'+legend+'200 × 200 m</p><div class="outerNav">'+venues.map((v,i)=>v.outer?'<button class="outline '+(i===E.venue?'chosen':'')+'" data-to="'+i+'"><span class="num">'+(i+1)+'</span>'+v.name+'</button>':'').join('')+'</div></div><div class="menu">'+venues.map((v,i)=>i===5||v.city||v.sky||v.ark||v.outer||v.gallery||v.skate||v.maze||v.show||v.saatchi||v.rites||v.mind||v.seven||v.thames?'':'<button data-to="'+i+'" class="'+(i===E.venue?'chosen':'')+'"><span class="num">'+String(i+1).padStart(2,'0')+'</span>'+v.name+'</button>').join('')+'</div></div>','atlasPanel')
+ routeEvents()
+ on('mapSkyWalk',()=>skyWalkTour())
+ Q('[data-to]',pop).forEach(b=>b.onclick=()=>visit(+b.dataset.to))
+}
+function mapMenu(f=currentSheet(),redraw=false){
+ if(menu==='mind'&&!redraw)return closePop()
+ let html='<div class="row">'+button('seeWorks','Image','Browse artworks','outline grow')+'</div>'+
+   guidePlan(f,[],E.pose())+
+   button('sheetLink','Footprints','Glass gangway to CHOPPERCHUNKY','outline wide linkRoute')+
+  '<div class="row">'+button('sheetOutside','Building2','Outside','outline grow')+button('sheetDoor','MapPin','Entrance','outline grow')+button('sheetRoof','Move3D','Roof','outline grow')+'</div>'+
+   (mindPoint?button('leaveMind','ArrowLeft','Back to my spot','outline wide'):'')
+ showMenu('mind',mtmTitle,html,'galleryPanel mapPanel')
+ on('seeWorks',()=>{closePop();mapGuide.browse()})
+ Q('[data-sheet]',pop).forEach(b=>b.onclick=()=>mapMenu(+b.dataset.sheet,true))
+ Q('[data-mount]',pop).forEach(b=>b.onclick=()=>focusMount(+b.dataset.mount))
+ on('enterSheet',()=>visit(mindIndex,mapLanding(f)))
+ on('sheetSteps',()=>visit(mindIndex,mapStair(f)))
+ on('sheetOutside',()=>visit(mindIndex))
+ on('sheetRoof',()=>visit(mindIndex,mapViews.summit))
+ on('sheetLink',()=>visit(mindIndex,fromMap))
+ on('sheetDoor',()=>visit(mindIndex,mapViews.door))
+ if(mindPoint)on('leaveMind',()=>visit(mindPoint.spot,mindPoint.view))
+}
+function skyMenu(redraw=false){
+ if(menu==='sky'&&!redraw)return closePop()
+ const s=atSky(),film=s==='film',G=s==='gd'||s===1||s===2,T=film?null:G?goddess:it,idx=G?gdIndex:itIndex
+ const options=[]
+ const jump=(txt,i,p,cls='')=>{
+   const k=options.push([i,p])-1
+   return '<button class="'+cls+'" data-sky="'+k+'">'+txt+'</button>'
  }
- for(const p of pins){
-   const i=+p.dataset.to
-   p.querySelector('text').textContent=num(i)
-   p.setAttribute('role','button');p.setAttribute('aria-label','Map · '+title(i))
-   p.onclick=()=>{if(!p.classList.contains('dim'))i===mindIndex?enterMap():visit(i)}
-   p.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();p.onclick()}}
-   p.onpointerenter=p.onfocus=()=>glint(i)
+ const heading=text=>'<div class="erDivider wide">'+text+'</div>'
+ const spiral=T&&typeof s!=='number',inside=spiral&&skySpot(E.position)===s
+ const floor=inside?closest(T,E.position.y):0,feet=inside?E.position.y-1.67:0
+ const up=spiral&&feet<T.levels.at(-1)-.01,down=spiral&&feet>.01
+ const ride=dir=>{
+   const trip=spiralRide(T,E.position,floor,dir)
+   begin('Spiral '+(dir>0?'up':'down'),idx,trip.to,trip.view)
  }
- Q('[data-group]').forEach((b,j)=>b.onclick=()=>{
-   group=j
-   Q('[data-group]').forEach((a,k)=>a.setAttribute('aria-pressed',k===group))
-   filter()
- })
- $('query').oninput=filter
- $('query').onkeydown=e=>{if(e.key==='Enter')spots.find(b=>!b.hidden)?.click()}
- on('switch',()=>{
-   const show=panel.classList.toggle('showmap')
-   $('switch').innerHTML=show?icon('List')+'List':icon('Map')+'Map'
- })
- filter()
- if(!touch)$('query').focus({preventScroll:true})
+ let h='<div class="menu galleryRooms">'
+ if(up)h+=button('spiralUp','Footprints','Spiral up',down?'pairTrip':'wide pairTrip')
+ if(down)h+=button('spiralDown','Footprints','Spiral down',up?'pairTrip':'wide pairTrip')
+ if(film)h+=jump('Face the screen',cinemaIndex,movie)+jump('Yard panorama',cinemaIndex,windowView)+
+    button('pauseFilm',filmPaused()?'Play':'Pause',filmPaused()?'Play':'Pause','wide')
+ h+=button('skyTour','Footprints','Walk ITVOIDS to SCRATCH','wide erWalk')+button('skyReverse','Footprints','Walk back to ITVOIDS','wide erWalk')
+ if(T&&typeof s!=='number'){
+   h+=heading(T===it?'ITVOIDS  /  36 M':'THE GODDESS GALLERY  /  30 M')+jump('Exterior',idx,null)+jump('Street entrance',idx,T.entry)
+   for(let j=T.levels.length-1;j>=0;j--){
+     const name=T===it&&j===8?'09 · SFVFS summit':G&&j===7?'08 · Third circle':G&&j===4?'05 · Cinema':j?'Level 0'+(j+1):'01 · Ground'
+     h+=jump(name,idx,roomView(T,j),skySpot(E.position)===s&&closest(T,E.position.y)===j?'chosen':'')
+   }
+ }
+ h+=heading('GLASS BRIDGES')+jump('To ITVOIDS',itIndex,bridgeView(0))+jump('To Goddess',gdIndex,bridgeView(1))+
+ jump('To the cinema',cinemaIndex,bridgeView(2))+jump('To Gallery 14',cinemaIndex,bridgeView(3))+
+ heading('ALONG THE ROUTE')+jump('ITVOIDS',itIndex,null)+jump('SFVFS',sevenIndex,null)+jump('The Goddess Gallery',gdIndex,null)+jump('AT-AT Cinema',cinemaIndex,movie)+jump('SCRATCH MY GALLERY',saatchiIndex,[38,80.39,0,-Math.PI/2,.8,10.77],'wide')
+ h+='</div><p>'+(spiral?'Ride the spiral one floor at a time or hold forward to follow the curve. Step out at the numbered landing.':'Tap the scene to pause a walk.')+'</p>'
+ showMenu('sky',film?'AT-AT Cinema':typeof s==='number'?links[s].label:T.name,h,'galleryPanel saPanel ritesPanel digiPanel')
+ Q('[data-sky]',pop).forEach(b=>b.onclick=()=>visit(...options[+b.dataset.sky]))
+ on('skyTour',()=>skyWalkTour());on('skyReverse',()=>skyWalkTour(true))
+ if(up)on('spiralUp',()=>ride(1))
+ if(down)on('spiralDown',()=>ride(-1))
+ if(!film)return
+ on('pauseFilm',()=>{toggleFilm();skyMenu(true)})
+}
+function cityMenu(){
+ if(menu==='city')return closePop()
+ const stops=[['Outside',null],['Entrance',cityEntry],['InterCity 125',railHall],['High bridge',loft],
+   ['West flank',sideView(-1)],['East flank',sideView(1)],
+   ...floorNames.flatMap((name,i)=>[[-1,'West'],[1,'East']].map(([s,n])=>[n+' · '+name,cityView(i,s)]))]
+ const here=unitStop(E.position)
+ const html='<div class="menu galleryRooms">'+stops.map(([s],i)=>
+   '<button data-city="'+i+'" class="'+(i===here?'chosen':'')+'">'+icon(i===0?'Building2':i<6?'Footprints':'Layers')+s+'</button>').join('')+
+   '</div><p>Take the stairs at the back of either wing. Bridges cross the glass hall at both ends.</p>'
+ showMenu('city','Unit 12',html,'galleryPanel saPanel ritesPanel digiPanel')
+ Q('[data-city]',pop).forEach(b=>b.onclick=()=>visit(cityIndex,stops[+b.dataset.city][1]))
+}
+function parkViews(){
+ if(menu==='skate')return closePop()
+ const buttons=views.map(([title,id,pose],i)=>{
+   const here=Math.hypot(E.position.x-pose[0],E.position.z-pose[1])<.3
+   return '<button data-ramp="'+i+'" class="'+(here?'chosen':'')+'">'+icon(i?'Footprints':'Aperture')+title+'</button>'
+ }).join('')
+ const back=parkPoint?button('parkReturn','ArrowLeft','Back to my spot','outline wide'):''
+ showMenu('skate','Skatepark','<div class="menu">'+buttons+back+'</div><p>Walk onto a ramp or choose a spot.</p>','galleryPanel')
+ Q('[data-ramp]',pop).forEach(el=>el.onclick=()=>visit(skateIndex,views[+el.dataset.ramp][2]))
+ if(parkPoint)on('parkReturn',()=>visit(parkPoint.spot,parkPoint.view))
+}
+function arkMenu(){
+ if(menu==='ark')return closePop()
+ const places=[
+   ['Outside',null],['Both bridges',arkAerial],['Street entrance',arkEntry],['Beneath the ribs',[70.8,32.75,.48,-1.84,.79,1.67]],
+   ['Land · 01',[78.15,34.5,.032,-1.99,.79,1.67]],['Sky · 02',[86.72,45.5,.06,.02,.79,6.22]],
+   ['Ocean · 03',[85.58,15,.23,3.09,.79,10.77]],['Blue whale ceiling',whaleView],['Leake Street · detail',[85.58,44.5,1.56,-Math.PI/2,.79,10.77]],
+   ['Rail bridge',[85.58,12.62,.02,0,.79,10.73]],['Gallery 12 bridge',[85.58,54.92,.02,Math.PI,.79,10.77]],
+   ['Thameslink',trackEnd,linkIndex],['Gallery 12',scratchEnd,saatchiIndex]
+ ]
+ const html='<div class="menu galleryRooms">'+button('arkForward','Footprints','Walk from the train to Gallery 12','wide pairTrip')+
+   button('arkBack','Footprints','Walk from Gallery 12 to the train','wide erWalk')+
+   places.map(([label],i)=>'<button data-ark="'+i+'">'+label+'</button>').join('')+
+   '</div><p>Both bridges meet on the Ocean floor. Tap the scene during a walk to pause.</p>'
+ showMenu('ark','The Ark of Extinction',html,'galleryPanel saPanel ritesPanel digiPanel')
+ on('arkForward',()=>newWalk('forward'));on('arkBack',()=>newWalk('reverse'))
+ Q('[data-ark]',pop).forEach(b=>b.onclick=()=>{const [,pose,i]=places[+b.dataset.ark];visit(i??arkIndex,pose)})
+}
+function pasteMenu(){
+ const poses=[['Outside',null],['Bucket entrance',bucketEntry],...levels.map((s,i)=>[s,landing(i,true)]),
+   ['Glass handle',toRoller],['Roller gallery',rollerView],['Roller exit',exitView],['From the yard',[95.68,-82.3,.18,0,.79,1.67]]]
+ const html='<div class="menu galleryRooms">'+button('pasteRide','Footprints','Walk the bucket to the roller','wide pairTrip')+
+   poses.map(([label],i)=>'<button data-paste="'+i+'">'+label+'</button>').join('')+
+   button('pasteMaze','Footprints','Enter the paste maze','outline wide')+
+   (galleryPoint?button('galleryReturn','ArrowLeft','Back to my spot','outline wide'):'')+
+   '</div><p>Enter the bucket and turn right on the spiral. Leave it on floor 3 and follow the glass handle. The stairs inside the roller lead out to the skatepark.</p>'
+ showMenu('gallery','Pasters Paradise',html,'galleryPanel saPanel ritesPanel digiPanel')
+ on('pasteRide',()=>newWalk('paste'));on('pasteMaze',()=>visit(mazeIndex))
+ if(galleryPoint)on('galleryReturn',()=>visit(galleryPoint.spot,galleryPoint.view))
+ Q('[data-paste]',pop).forEach(b=>b.onclick=()=>visit(paradiseIndex,poses[+b.dataset.paste][1]))
+}
+function linkMenu(side=E.position.z< -7?-1:1){
+ if(menu==='train'&&arguments.length===0)return closePop()
+ const views=[],here=trackLabel(E.position)
+ let html='<p class="erCredit">CLASS 700 &nbsp; / &nbsp; 10 coaches &nbsp; / &nbsp; 195 m</p><div class="menu galleryRooms">'
+ const add=(label,view,active=false)=>{
+   const i=views.push(view)-1
+   html+='<button data-link="'+i+'" class="'+(active?'chosen':'')+'">'+label+'</button>'
+ }
+ add('West cab · Bedford',cabView(-1),here==='West cab')
+ add('East cab · Brighton',cabView(1),here==='East cab')
+ add('West stairs',stairView(-1),here==='West stairs')
+ add('East stairs',stairView(1),here==='East stairs')
+ add('Full length',crossView)
+ add('Above the cab',null)
+ html+=button('fromTrain','Footprints','Bone bridge to the Ark','wide erWalk')
+ html+='<div class="erDivider wide">CHOOSE A SIDE</div>'
+ for(const s of [1,-1])html+='<button data-side="'+s+'" class="'+(s===side?'chosen':'')+'">'+(s===1?'Works':'Sidings')+'</button>'
+ html+=button('trainWalk','Footprints','Walk the '+(side>0?'Works':'Sidings')+' side','wide pairTrip')
+ for(let i=0;i<cars;i++){
+   const pose=carView(i,side)
+   add('Coach '+String(i+1).padStart(2,'0'),pose,here===trackLabel({x:pose[0],z:pose[1],y:pose[5]}))
+ }
+ html+='</div><p>Tap the scene to stop the walk.</p>'
+ showMenu('train','Thameslink',html,'galleryPanel saPanel ritesPanel digiPanel')
+ Q('[data-link]',pop).forEach(b=>b.onclick=()=>visit(linkIndex,views[+b.dataset.link]))
+ Q('[data-side]',pop).forEach(b=>b.onclick=()=>linkMenu(+b.dataset.side))
+ on('fromTrain',()=>visit(arkIndex,[85.58,-.44,.077,Math.PI,.79,9.904]))
+ on('trainWalk',()=>trainTour(side))
+}
+function sevenMenu(){
+ if(menu==='seven')return closePop()
+ const here=room7(E.pose()),views=[]
+ let html='<p class="erCredit">LIMINUS MAX7 &nbsp; / &nbsp; Marc Craig</p><div class="menu galleryRooms">'
+ const add=(title,view)=>{
+   const i=views.push(view)-1
+   html+='<button data-seven="'+i+'" class="'+(title===here?'chosen':'')+'">'+title+'</button>'
+ }
+ html+=button('sevenWalk','Footprints','Walk the glass helix','wide pairTrip')
+ html+=button('skyAtTop','Footprints','Summit to ITVOIDS')+button('skyAtThird','Footprints','Third circle to Goddess')
+ for(const [title,pose] of landmarks)add(title,pose)
+ html+='<div class="erDivider wide">GLASS GALLERIES</div>'
+ for(let i=0;i<3;i++){
+   add(names7[i],diskView(i))
+   add('Bridge '+(i+1),thresholdView(i))
+ }
+ if(sevenPoint)html+=button('sevenBack','Footprints','Back to my spot','wide outline')
+ html+='</div><p>Tap the scene to pause. Walk straight ahead to follow the helix, or turn inwards at a bridge to step onto the glass. The last bend looks up into the Shadow.</p>'
+ showMenu('seven',venues[sevenIndex].name,html,'galleryPanel saPanel ritesPanel digiPanel')
+ Q('[data-seven]',pop).forEach(b=>b.onclick=()=>visit(sevenIndex,views[+b.dataset.seven]))
+ on('sevenWalk',()=>sevenTour())
+ on('skyAtTop',()=>visit(itIndex,bridgeView(0)));on('skyAtThird',()=>visit(gdIndex,bridgeView(1)))
+ if(sevenPoint)on('sevenBack',()=>visit(sevenPoint.spot,sevenPoint.view))
+}
+function ritesMenu(){
+ if(menu==='rites')return closePop()
+ const {x,y,z}=E.position,cold=atDigi(),g=cold?alaska:chile
+ const here=pairLabel(x,y,z),angle=g.spiralAngle(x,y,z),venue=cold?digiIndex:ritesIndex
+ const views=[['outside',cold?'Both museums':'From the yard'],['crown',cold?'Crown':'Rosebud'],['door','Entrance'],['heart','Rotunda'],['seal','Floor seal'],['light','Look up'],['summit','Look down']]
+ const credit=cold?'Anchorage, Alaska &nbsp; / &nbsp; M9.2 &nbsp; / &nbsp; 27 March 1964':'Valdivia, Chile &nbsp; / &nbsp; M9.5 &nbsp; / &nbsp; 22 May 1960'
+ let html='<p class="erCredit">'+credit+'<br>Original folds by Marc Craig</p><div class="menu galleryRooms">'
+ html+=button('bothSpirals','Footprints','Up Chile, across, down Anchorage','wide pairTrip')
+ html+=button('crossOver','Footprints','Cross to Alaska','erWalk')+button('crossBack','Footprints','Cross to Chile','erWalk')
+ html+='<button data-link="sky">Glass corridor</button><button data-link="skyline">Skyline view</button>'
+ html+='<button data-link="paired">Under the bridge</button><button data-link="anchorage">Anchorage folds</button>'
+ html+='<div class="erDivider wide">'+(cold?'ANCHORAGE':'VALDIVIA')+' &nbsp; / &nbsp; SIX LEVELS</div>'
+ for(const [id,title] of views)html+='<button data-er="'+id+'" class="'+(here===title?'chosen':'')+'">'+title+'</button>'
+ for(let n=1;n<=6;n++)html+='<button data-er="'+n+'" class="'+(here==='Level '+n?'chosen':'')+'">Level '+n+'</button>'
+ html+=button('erAscend','Footprints',angle>0&&angle<g.endAngle-.05?'Continue up':'Walk up','erWalk')+button('erDescend','Footprints','Walk down','erWalk')
+ html+='<button class="wide" id="otherMuseum">'+(cold?'DIGITOPOLIS · Valdivia':'DIGITOPOLIS · Anchorage')+'</button>'
+ if(ritesPoint)html+=button('erBack','ArrowLeft','Back to my spot','wide outline')
+ html+='</div><p>Tap to stop anywhere. Drag to look around or use the pad to walk.</p>'
+ showMenu('rites',venues[venue].name,html,'galleryPanel saPanel ritesPanel'+(cold?' digiPanel':''))
+ Q('[data-er]',pop).forEach(b=>b.onclick=()=>visit(venue,g.ritesView(b.dataset.er)))
+ Q('[data-link]',pop).forEach(b=>b.onclick=()=>visit(digiIndex,bridgeViews[b.dataset.link]))
+ if(ritesPoint)on('erBack',()=>visit(ritesPoint.spot,ritesPoint.view))
+ on('bothSpirals',()=>pairedTour())
+ on('crossOver',()=>pairedTour(crossStart,crossEnd))
+ on('crossBack',()=>pairedTour(crossEnd,crossStart))
+ on('otherMuseum',()=>visit(cold?ritesIndex:digiIndex))
+ const follow=dir=>{
+   const t=dir>0?(angle<g.endAngle-.05?angle:0):(angle>.05?angle:g.endAngle)
+   const duration=(dir>0?g.endAngle-t:t)/.32
+   begin('Spiral '+(dir>0?'up':'down'),venue,duration,n=>g.spiralView(t+dir*n*.32,dir))
+ }
+ on('erAscend',()=>follow(1));on('erDescend',()=>follow(-1))
+}
+function saatchiMenu(){
+ if(menu==='saatchi')return closePop()
+ const here=saLocation(E.pose())
+ const pick=(id,label,selected=false,cls='')=>'<button class="'+cls+(selected?' chosen':'')+'" data-sa="'+id+'">'+label+'</button>'
+ const above=!here&&E.position.y>12
+ function render(level=null){
+   const plan=level!==null
+   let html='<div class="saVistas">'+pick('street',icon('Building2')+'Street view',!here&&!above)+pick('yard',icon('Aperture')+'Yard view',above)+button('saMap',plan?'Layers':'MapPin',plan?'Room list':'Floor plan')+'</div>'
+   if(plan){
+     html+=saFloors.map((floor,i)=>'<button data-storey="'+i+'" aria-pressed="'+(level===i)+'" class="'+(level===i?'chosen':'')+'">'+floor+'</button>').join('')
+     html+='<div class="wide">'+galleryPlan(level,E.pose())+'</div>'
+   }else for(let i=0;i<3;i++){
+     html+=pick('hall'+i,saFloors[i]+icon('ChevronRight'),here?.i===i&&!here.room&&here.label!=='Overlook','wide floorHead')
+     for(const id of stops.filter(v=>rooms.some(a=>a.id===v&&a.i===i))){
+       html+=pick(id,saTitle(id),here?.room===id)
+     }
+     if(i===2)html+=pick('overlook','Overlook',here?.label==='Overlook')
+   }
+   html+=button('toFilm','Footprints','Gallery 14 · Glass bridge to cinema','wide erWalk')
+   html+=button('toArk','Footprints','Gallery 12 · Bone bridge to the Ark','wide erWalk')
+   if(saatchiPoint)html+=button('saReturn','ArrowLeft','Back to my spot','wide outline')
+   const note=plan?'Tap a room or landing to go there. The entrance is at the bottom of the ground floor plan.':'Take the left stairs up, then the right stairs to the top. Or tap a room to jump in.'
+   showMenu('saatchi','SCRATCH MY GALLERY','<div class="menu galleryRooms">'+html+'</div><p>'+note+'</p>','galleryPanel saPanel')
+   on('toFilm',()=>visit(cinemaIndex,bridgeView(3,true)))
+   on('toArk',()=>visit(arkIndex,[85.58,65.6,.055,0,.79,10.77]))
+   on('saMap',()=>render(plan?null:here?.i??0))
+   Q('[data-storey]',pop).forEach(b=>b.onclick=()=>render(+b.dataset.storey))
+   Q('[data-sa]',pop).forEach(b=>{
+     b.onclick=()=>{
+       const id=b.dataset.sa
+       visit(saatchiIndex,id==='street'?null:saatchiView(Number(id)||id))
+     }
+     if(b.matches('.planRoom'))b.onkeydown=e=>{
+       if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}
+     }
+   })
+   if(saatchiPoint)on('saReturn',()=>visit(saatchiPoint.spot,saatchiPoint.view))
+ }
+ render()
+}
+function showViews(){
+ if(menu==='exhibits')return closePop()
+ const id=atExhibitPose(E.position.x,E.position.z)
+ const item=(k,t,wide=false)=>'<button data-exhibit="'+k+'" class="'+(wide?'wide ':'')+(k===id?'chosen':'')+'">'+t+'</button>'
+ const buttons=item('wide',icon('Aperture')+'All ten vehicles',true)+
+   button('viewFilm','Aperture','AT-AT Cinema','wide')+item('walker','AT-AT <small>22.5 m</small>',true)+item('feet','Between the legs')+item('plates','Upper hull')+
+   exhibits.slice(1).map(e=>item(e.id,'<i style="background:'+e.color+'"></i>'+e.name)).join('')+
+   (showPoint?button('showReturn','ArrowLeft','Back to my spot','outline wide'):'')
+ showMenu('exhibits','Vehicle park','<div class="menu vehicles">'+buttons+'</div><p>Walk around a vehicle or choose a viewpoint.</p>','galleryPanel showPanel')
+ on('viewFilm',()=>visit(cinemaIndex,movie))
+ Q('[data-exhibit]',pop).forEach(b=>b.onclick=()=>visit(showIndex,exhibitView(b.dataset.exhibit)))
+ if(showPoint)on('showReturn',()=>visit(showPoint.spot,showPoint.view))
+}
+function mazeMenu(){
+ if(menu==='maze')return closePop()
+ const options=[['east','Pasters Paradise entrance'],['random','Get lost'],['above','Above the maze'],['west','Chopperchunky exit'],['both','Both galleries']]
+ const buttons=options.map(([id,label])=>'<button data-maze="'+id+'">'+icon(id==='above'||id==='both'?'Aperture':id==='random'?'LocateFixed':'Footprints')+label+'</button>').join('')
+ const back=mazePoint?button('mazeReturn','ArrowLeft','Back to my spot','outline wide'):''
+ showMenu('maze','Paste maze','<div class="menu">'+buttons+back+'</div><p>Choose Get lost to start in a random blind alley.</p>','galleryPanel')
+ Q('[data-maze]',pop).forEach(b=>b.onclick=()=>visit(mazeIndex,mazeView(E.maze,b.dataset.maze,E.position)))
+ if(mazePoint)on('mazeReturn',()=>visit(mazePoint.spot,mazePoint.view))
+}
+function galleryLevels(){
+ if(menu==='gallery')return closePop()
+ if(secondGallery())return pasteMenu()
+ const index=galleryIndex
+ const level=E.gallery?floorOf(E.position.y):-1
+ const floors=levels.map((label,i)=>'<button data-gallery="'+i+'" class="'+(level===i?'chosen':'')+'">'+icon('Layers')+label+'</button>').join('')
+ showMenu('gallery','Chopperchunky','<div class="menu"><button id="frontView">'+icon('Building2')+'Outside</button>'+button('teeth','Footprints','At the door','outline')+floors+button('ccLink','Footprints','Glass gangway to MIND THE MAP','outline wide linkRoute')+button('mazeFromGallery','Footprints','Maze at Chopperchunky','outline wide')+(galleryPoint?button('galleryReturn','ArrowLeft','Back to my spot','outline wide'):'')+'</div><p>Walk straight up or down the steps, or choose a floor here.</p>','galleryPanel')
+ if(galleryPoint)on('galleryReturn',()=>visit(galleryPoint.spot,galleryPoint.view))
+ on('frontView',()=>visit(index))
+ on('teeth',()=>visit(index,[gallery.x,-69,.19,0,.79,1.67]))
+ on('ccLink',()=>visit(galleryIndex,fromChopper))
+ on('mazeFromGallery',()=>visit(mazeIndex,[E.maze.l-1.26,E.maze.west,.04,-Math.PI/2,1,1.67]))
+ Q('[data-gallery]',pop).forEach(b=>b.onclick=()=>visit(index,landing(+b.dataset.gallery)))
 }
 
-
 function guide(){
- const i=here, p=E.position, sections=[]
- const add=(label,...items)=>sections.push([label,items])
- const jump=(label,pose,id=i)=>[label,()=>visit(id,pose)]
- const stops=(label,rows)=>add(label,...rows.map(row=>jump(...row)))
- const span=(j,back=false)=>jump(links[j].label,bridgeView(j,back),[itIndex,gdIndex,cinemaIndex,cinemaIndex][j])
- switch(i){
- case cityIndex:
-   add('Atrium',jump('Entrance',cityEntry),jump('InterCity',railHall),jump('West side',sideView(-1)),jump('East side',sideView(1)),jump('Above the train',loft))
-   for(const side of [-1,1])add(side<0?'West wing':'East wing',...floorNames.map((f,k)=>jump(f,cityView(k,side))))
-   break
- case arkIndex:
-   add('The Ark',jump('Street entrance',arkEntry),jump('Beneath the ribs',[70.8,32.75,.48,-1.84,.79,1.67]),jump('01 · Land',[78.15,34.5,.032,-1.99,.79,1.67]),jump('02 · Sky',[86.72,45.5,.06,.02,.79,6.22]),jump('03 · Ocean',[85.58,15,.23,3.09,.79,10.77]),jump('Blue whale ceiling',whaleView),jump('Leake Street detail',[85.58,44.5,1.56,-Math.PI/2,.79,10.77]))
-   add('Bone bridges',jump('Both bridges',arkAerial),jump('Towards the train',[85.58,12.62,.02,0,.79,10.73]),jump('To Gallery 12',[85.58,54.92,.02,Math.PI,.79,10.77]),jump('Thameslink',trackEnd,linkIndex),jump('Gallery 12',scratchEnd,saatchiIndex))
-   add('Guided walks',['From the train',()=>newWalk('forward')],['From Gallery 12',()=>newWalk('reverse')])
-   break
- case itIndex:case gdIndex:{
-   const T=i===itIndex?it:goddess,inside=skySpot(p)===T.id
-   const ride=d=>{const r=spiralRide(T,p,closest(T,p.y),d);begin('Spiral '+(d>0?'up':'down'),i,r.to,r.view)}
-   if(inside)add('Spiral ramp',p.y<1.65+T.levels.at(-1)&&['Up one level',()=>ride(1)],p.y>1.69&&['Down one level',()=>ride(-1)])
-   add('Gallery',jump('Street entrance',T.entry),...T.levels.map((y,k)=>jump('Level '+(k+1),roomView(T,k))))
-   add('Glass bridges',...(i===itIndex?[span(0,true)]:[span(1,true),span(2)]),['Guided walk',()=>skyWalkTour()])
-   break
+ if(onGangway(E.position))return passageMenu()
+ if(atCity(E.position)||here===cityIndex)return cityMenu()
+ if(atSky()!==null)return skyMenu()
+ if(here===arkIndex)return arkMenu()
+ if(here===linkIndex)return linkMenu()
+ if(here===sevenIndex)return sevenMenu()
+ if(here===mindIndex)return mapMenu()
+ if(here===ritesIndex||here===digiIndex)return ritesMenu()
+ if(here===saatchiIndex)return saatchiMenu()
+ if(here===galleryIndex||here===paradiseIndex)return galleryLevels()
+ if(here===showIndex)return showViews()
+ if(here===mazeIndex)return mazeMenu()
+ if(here===skateIndex)return parkViews()
+ if(here===6||here===13){
+   showMenu('mill','Mill floors','<div class="menu">'+levels.map((v,i)=>button('mill'+i,'Layers',v)).join('')+'</div>','galleryPanel')
+   levels.forEach((_,i)=>on('mill'+i,()=>visit(13,[13,17,.01,-2.83,.83,1.67+4.1*i])))
+   return
  }
- case cinemaIndex:
-   add('Inside the AT-AT',jump('Face the screen',movie),jump('Yard panorama',windowView),[filmPaused()?'Play film':'Pause film',toggleFilm])
-   add('Glass bridges',span(2,true),span(3))
-   break
- case saatchiIndex:
-   add('Floors',...saFloors.map((f,k)=>jump(f,saatchiView('hall'+k))),jump('Overlook',saatchiView('overlook')))
-   add('Rooms',...Array.from({length:14},(_,k)=>jump('Gallery '+(k+1),saatchiView(k+1))))
-   add('Connections',jump('From the yard',saatchiView('yard')),span(3,true),jump('To the Ark',[85.58,65.6,.055,0,.79,10.77],arkIndex),['Sky walk to ITVOIDS',()=>skyWalkTour(true)])
-   break
- case mindIndex:
-   add('Exhibition',['Enter gallery',enterMap],['Browse '+works.length+' artworks',()=>mapGuide.browse()])
-   add('Floors',jump('Entrance',mapViews.door),...sheet.map((s,k)=>jump(levelName(k)+' · '+s,mapLanding(k))),jump('Roof',mapViews.summit))
-   break
- case digiIndex:case ritesIndex:{
-   const g=i===digiIndex?alaska:chile
-   add('Rotunda',...['door','heart','seal','light','summit','crown'].map((id,k)=>jump(['Entrance','Atrium','Earthquake seal','Skylight','Summit','From above'][k],g.ritesView(id))))
-   add('Spiral',...Array.from({length:6},(_,k)=>jump('Level '+(k+1),g.ritesView(String(k+1)))))
-   add('Glass corridor',jump('Bridge',bridgeViews.sky),jump('Skyline',bridgeViews.skyline),['Walk across',()=>pairedTour(crossStart,crossEnd)],['Both spirals',()=>pairedTour()])
-   break
- }
- case sevenIndex:
-   stops('Viewpoints',landmarks.slice(1))
-   add('Circles',...names7.map((s,k)=>jump(s,diskView(k))),['Walk the helix',sevenTour])
-   add('Bridges',...names7.map((s,k)=>jump('Circle '+(k+1),thresholdView(k))),span(0),span(1))
-   break
- case galleryIndex:case paradiseIndex:
-   add('Floors',...levels.map((s,k)=>jump(s,landing(k,i===paradiseIndex))))
-   if(i===paradiseIndex)add('Roller',jump('Bucket entrance',bucketEntry),jump('Glass handle',toRoller),jump('Roller gallery',rollerView),jump('Exit',exitView),['Walk through',()=>newWalk('paste')])
-   break
- case showIndex:
-   add('Vehicles',...exhibits.map(e=>jump(e.name,exhibitView(e.id))),jump('Inside the cinema',movie,cinemaIndex))
-   break
- case skateIndex:stops('Park',views.slice(1).map(([name,id,pose])=>[name,pose]));break
- case mazeIndex:
-   add('Maze',...['west','east','above','both','random'].map((id,k)=>jump(['West entrance','East entrance','From above','Both galleries','Surprise me'][k],mazeView(E.maze,id,E.position))))
-   break
- case linkIndex:
-   add('High line',jump('West steps',stairView(-1)),jump('East steps',stairView(1)),jump('West cab',cabView(-1)),jump('East cab',cabView(1)),jump('Whole train',crossView),jump('Bone bridge',trackEnd))
-   add('Coaches',...Array.from({length:cars},(_,k)=>jump('Coach '+pad(k+1),carView(k,1))))
-   add('Guided walks',['West to east',()=>trainTour(1)],['East to west',()=>trainTour(-1)])
-   break
- case 6:case 13:
-   add('Mill floors',...Array.from({length:4},(_,k)=>jump('Level '+(k+1),[13,17,.01,-2.83,.83,1.67+4.1*k],13)))
-   break
- default:return goTo()
- }
- add('',jump('Overview',null),['All places',goTo])
- menu(title(i),sections)
+ places()
 }
 function help(){
  openPanel('How to walk','<div class="scroll help">'+[
-   ['Ground level','Choose Go to ground level in either aerial view to start in the goods yard. You can also search for ground level in Go to.'],
+   ['Ground level','You start in the goods yard. Tap Ground level in the Yard map to get back here, or use Go to ground level in either aerial view.'],
    ['Move','Drag the round pad or use W, A, S and D. Hold Shift to walk faster.'],
    ['Look around','Drag anywhere on the view or use the arrow keys. Pinch or scroll to zoom.'],
    ['Find a place','Use Go to for the map and directory. Tap the floor button in a gallery for rooms and bridges.'],
+   ['Glass gangway','Choose Glass gangway on the Yard map. Walk forward from Woodland to Floor 2 of Chopperchunky.'],
    ['Follow a route','Choose Guided walks. Pause to look around, or start walking to leave the route.'],
    ['Get your bearings','Tap YARD for the view above the rails. Back returns you to the last place you chose.']
  ].map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'</div>')
@@ -409,10 +650,14 @@ async function fullscreen(){
  fullIcon()
 }
 function setup(){
+ document.addEventListener('pointerdown',e=>{
+   if(menu&&!pop.contains(e.target)&&!e.target.closest('#location,#goto,#level'))closePop()
+ },true)
+
  on('ground',groundLevel)
- on('home',()=>visit(here));on('brand',()=>visit(15));on('goto',goTo);on('tours',walks)
- on('location',guide);on('level',guide);on('previous',back);on('help',help)
- on('light',()=>menu('Lighting',[['',['Daylight','Sunset','Night'].map((label,j)=>[(j===E.light?'✓  ':'')+label,()=>{E.light=j;$('light').innerHTML=icon(['Sun','Sunset','Moon'][j])}])]]))
+ on('home',()=>visit(here));on('brand',()=>visit(15));on('goto',places);on('tours',walks)
+ on('location',places);on('level',guide);on('previous',back);on('help',help)
+ on('light',()=>dialogMenu('Lighting',[['',['Daylight','Sunset','Night'].map((label,j)=>[(j===E.light?'✓  ':'')+label,()=>{E.light=j;$('light').innerHTML=icon(['Sun','Sunset','Moon'][j])}])]]))
  on('full',fullscreen)
  for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,fullIcon)
  on('play',()=>{if(trip){trip.paused=!trip.paused;player()}})
@@ -457,8 +702,10 @@ function setup(){
  window.addEventListener('keydown',e=>{
    if(panel.open||mapGuide.open||e.ctrlKey||e.metaKey||e.altKey)return
    const k=e.key.toLowerCase()
+   if(k==='escape'&&menu){closePop();return}
    if(k==='escape'){if(trip)leave();else if(document.body.classList.contains('wide'))fullscreen();return}
-   if(!e.repeat&&k==='m'){e.preventDefault();goTo();return}
+   if(!e.repeat&&k==='m'){e.preventDefault();places();return}
+   if(menu)return
    if(!e.repeat&&k==='?'){help();return}
    if(k.startsWith('arrow')&&e.target===$('seek'))return
    if(!['w','a','s','d','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return
@@ -472,6 +719,7 @@ function tick(now){
  requestAnimationFrame(tick)
  const dt=Math.min(.15,(now-last)*.001);last=now
  if(panel.open||mapGuide.open||document.hidden)return
+ if(menu){E.render();return}
  const held=k=>keys.has(k)?1:0
  const s=held('d')-held('a')+joystick.s,f=held('w')-held('s')+joystick.f
  if(trip&&!trip.paused){
@@ -537,6 +785,8 @@ function tick(now){
      else if(location.hash==='#glass-bridge')visit(digiIndex,bridgeViews.crossing)
      else if(location.hash==='#crossing')pairedTour(crossStart,crossEnd)
      else if(location.hash==='#two-spirals')pairedTour()
+     else if(location.hash==='#map-bridge')visit(mindIndex,fromMap)
+     else if(location.hash==='#chopper-bridge')visit(galleryIndex,fromChopper)
      else if(location.hash==='#mind-the-map')visit(mindIndex)
      else if(location.hash==='#mind-inside')enterMap()
      else if(/^#mind-art-\d{1,3}$/.test(location.hash)){
@@ -569,7 +819,7 @@ function tick(now){
      return true
    }
 function openLink(){
- if(location.hash==='#go-to')goTo()
+ if(location.hash==='#go-to')places()
  else if(location.hash==='#walks')walks()
  else openLocation()
 }
@@ -577,7 +827,7 @@ async function boot(){
  try{
   await E.start()
   setup()
-  visit(15,null,false)
+  visit(0,null,false)
   openLink()
   window.addEventListener('hashchange',openLink)
   $('wait').remove()

@@ -192,13 +192,17 @@ export function buildGallery(E){
        }
      }
      const holes=[...bays[n][face]]
+     if(face===3&&n===1)holes.push([6.01,8.49,'gangway'])
      if(!face&&!n)holes.splice(1,0,[A-1.68,A+1.68,true])
      let cursor=0
      for(const [a,b,door] of holes){
        const sill=door?0:n===2?.68:.81,head=door?3.11:3.34
        piece(cursor,a,0,rise)
        piece(a,b,0,sill);piece(a,b,head,rise)
-       pane(a,b,Y+sill,head-sill,door)
+       if(door==='gangway'){
+         for(const u of [a,b])trim(u-.05,u+.05,Y+head/2,head,T/2,T+.075,.155)
+         trim(a,b,Y+head,.07,T/2,T+.07,.155)
+       }else pane(a,b,Y+sill,head-sill,door)
        cursor=b
      }
      piece(cursor,L,0,rise)

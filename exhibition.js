@@ -1,5 +1,5 @@
-import {works,exhibition} from './catalogue.js?v=mtm2'
-import {serial,sheet,levelName} from './mind.js?v=mtm2'
+import {works,exhibition} from './catalogue.js?v=link1'
+import {serial,sheet,levelName} from './mind.js?v=link1'
 
 export function createGuide(engine,enter,focus,stop){
  const tab=document.createElement('button')

@@ -1,7 +1,7 @@
 import {links,towers} from './sky-route.js'
 import {parkBounds} from './skate.js'
 import {exhibits} from './showground.js'
-import {gallery,paradise} from './gallery.js'
+import {gallery,paradise} from './gallery.js?v=link1'
 import {buildings,venues,fleet,arches,sidings,edge} from './plan.js'
 export const fullPlan=[-edge-2,-edge-2,edge*2+4,edge*2+4].join(' ')
 export function map(E){
@@ -44,6 +44,7 @@ export function map(E){
  block(61.5,63,4.8,1.5,'#ffda3b')+
  exhibits.map(e=>'<g transform="translate('+e.x+' '+e.z+') rotate('+(-e.a*180/Math.PI)+')">'+block(-e.length/2,-e.width/2,e.length,e.width,e.color,'stroke="#090c10" stroke-width=".22"')+'</g>').join('')+
  block(gallery.x-gallery.w/2,gallery.z-gallery.depth,gallery.w,gallery.depth,'#e03894','stroke="#f6f4e7" stroke-width=".57"')+
+ block(-26.6,-83.85,5.92,2.4,'#82d9ea','stroke="#edfaff" stroke-width=".48"')+
  block(gallery.x-1.7,gallery.z-.6,3.4,1.1,'#ffda3b')+
  
  

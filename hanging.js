@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js'
-import {frames,mountNo,sameSpace,opening,centreY,tabWidth,tabHeight,tabDrop} from './mind.js?v=mtm2'
-import {bySlot,exhibition} from './catalogue.js?v=mtm2'
+import {frames,mountNo,sameSpace,opening,centreY,tabWidth,tabHeight,tabDrop} from './mind.js?v=link1'
+import {bySlot,exhibition} from './catalogue.js?v=link1'
 
 // Work in world coordinates so both the GPU and portable renderer see
 // the same edges, depth, bounds and touch targets. The original vertices
