@@ -1,0 +1,165 @@
+/* Shared YARD navigation */
+header #brand{flex:none;background:none;cursor:pointer}
+header #location{min-width:0;max-width:min(31vw,310px)}
+header #place{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header #eyeLevel,header #goto,header #tours{flex:none;display:flex;align-items:center;gap:8px;height:43px;min-height:0;width:auto;white-space:nowrap;font-size:14px;padding:0 13px;letter-spacing:0;font-weight:620}
+header #eyeLevel{color:white;border:1px solid #ffffff42;background:#ffffff08}
+header #eyeLevel:hover{background:#ffffff19}
+header #goto{color:#101113;background:#ffda3b;font-weight:740}
+header #goto:hover{background:#ffe674}
+header #eyeLevel svg,header #goto svg,header #tours svg{width:19px;height:19px}
+header #goto svg:last-child{width:15px}
+header #tours span{display:inline}
+header #capture,header #import,header .actions{flex:none}
+#hud #tools,#hud #viewNav{display:flex;flex-direction:column;padding:4px;border-radius:12px;gap:0}
+#hud #tools button,#hud #viewNav button{width:41px;height:41px;min-height:0;padding:0}
+#hud #tools #lift,#hud #viewNav #lift{color:#ffde5d}
+body.edit #hud #viewNav{display:none}
+#pop.ydLift{position:absolute;top:var(--pad);left:auto;right:calc(60px + var(--pad));width:min(265px,calc(100% - 72px - var(--pad)));padding:15px;max-height:calc(100% - 2 * var(--pad))}
+#pop.ydLift h2{font:650 16px Inter,Arial,sans-serif}
+.ydHeight{display:grid;gap:8px}
+.ydHeight label{font-size:14px;margin:5px 0 0}
+.ydHeight output{float:right;color:#ffda3b;font-variant-numeric:tabular-nums}
+.ydHeight #viewHeight{cursor:ew-resize;display:block;width:100%;height:37px;margin:0;accent-color:#ffda3b;touch-action:none;appearance:none;-webkit-appearance:none;background:transparent}
+.ydHeight #viewHeight::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:#fff6}
+.ydHeight #viewHeight::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;margin-top:-7px;width:19px;height:19px;border-radius:50%;background:#ffda3b;box-shadow:0 1px 5px #0008}
+.ydHeight #viewHeight::-moz-range-track{height:5px;border-radius:5px;background:#fff6}
+.ydHeight #viewHeight::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:#ffda3b;border:0}
+#pop .ydHeight button{font-size:14px;height:43px}
+#yardDirectory{
+ --accent:#ffda3b;--hair:#ffffff20;--sub:#b8bcc1;
+ width:min(952px,calc(100vw - 42px));height:min(736px,calc(100dvh - 40px));max-width:none;max-height:none;
+ box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;overflow:hidden;z-index:100;
+ border:1px solid #ffffff2d;background:#17191b;border-radius:18px;
+ color:#f8f8f6;font:16px/1.3 Inter,Arial,sans-serif;box-shadow:0 18px 68px #0009;
+ touch-action:auto;overscroll-behavior:contain;user-select:none;text-align:left
+}
+#yardDirectory:not([open]){display:none}
+#yardDirectory[open]{display:flex;flex-direction:column;gap:0}
+#yardDirectory::backdrop{background:#05070999;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#yardDirectory :is(button,input){color:inherit;background:none;font:580 14px/1.27 Inter,Arial,sans-serif;letter-spacing:0;padding:0 12px;min-height:0;height:43px;border:0;display:flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;white-space:normal;text-align:left;touch-action:manipulation}
+#yardDirectory button{border-radius:9px}
+#yardDirectory :is(button,input):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#yardDirectory svg:not(#map){width:19px;height:19px;flex:none}
+#yardDirectory .ydTop{display:flex;align-items:center;gap:18px;padding:18px 22px 11px}
+#yardDirectory h2{font:700 24px/1.1 Inter,Arial,sans-serif;letter-spacing:-.8px;margin:0;flex:none}
+#yardDirectory .ydTop label{display:flex;align-items:center;gap:10px;flex:1;padding:0 12px;border-radius:10px;background:#0e1012;border:1px solid #ffffff29;color:var(--sub);min-width:0}
+#yardDirectory .ydTop label:focus-within{border-color:#ffda3ba6}
+#yardDirectory input#findVenue{outline:none;font-size:16px;cursor:text;width:100%;padding:0;height:42px;color:white;appearance:none;min-width:0;user-select:text;-webkit-user-select:text}
+#yardDirectory input::placeholder{color:#b3b5ba;font-weight:450}
+#yardDirectory #togglePlan{display:none;border:1px solid var(--hair)}
+#yardDirectory #closeDir{width:42px;padding:0;color:#dcdde1}
+#yardDirectory #closeDir svg{width:22px;height:22px}
+#yardDirectory .ydTabs{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--hair);padding:0 22px}
+#yardDirectory .ydTabs button{color:var(--sub);border-radius:0;height:44px;border-bottom:3px solid transparent;padding:0 8px;flex:none}
+#yardDirectory .ydTabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#yardDirectory .ydBody{display:grid;grid-template-columns:minmax(280px,.94fr) minmax(0,1.06fr);min-height:0;flex:1;overflow:hidden}
+#yardDirectory .ydList{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;scrollbar-color:#ffffff4a transparent;padding:2px 12px 18px 14px}
+#yardDirectory .ydList h3{font-size:12px;color:var(--sub);font-weight:670;text-transform:uppercase;letter-spacing:.13em;margin:18px 10px 8px}
+#yardDirectory .ydList button{width:100%;text-align:left;justify-content:flex-start;gap:13px;min-height:49px;height:auto;padding:7px 10px;font-size:15px;margin:1px 0}
+#yardDirectory .ydList b{font:620 13px Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;flex:none;display:grid;place-items:center;height:28px;width:32px;border-radius:7px;color:#e5e5e6;background:#ffffff0d;border:1px solid #ffffff1e}
+#yardDirectory .ydList button svg:last-child{margin-left:auto;color:#aeb2b6;width:16px}
+#yardDirectory .ydList small{display:block;color:#bcbfc5;font-size:13px;font-weight:440;margin-top:2px}
+#yardDirectory .ydList [data-ride]{padding:12px 10px}
+#yardDirectory .ydList [data-ride] svg:first-child{color:var(--accent);margin:0 5px}
+#yardDirectory .ydList .ydFocus{background:#ffffff0c}
+#yardDirectory .ydList :is(.ydFocus,button[aria-current]) b{color:#141414;background:var(--accent)}
+#yardDirectory .ydList button[aria-current] svg{color:var(--accent)}
+#yardDirectory #noVenue{padding:24px 10px;font-size:16px}
+#yardDirectory .ydPlan{display:flex;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#101214;border-left:1px solid var(--hair);padding:16px}
+#yardDirectory #map{display:block;min-height:0;min-width:0;height:auto;width:100%;max-height:calc(100% - 35px);aspect-ratio:1;stroke:none;overflow:visible;border-radius:10px}
+#yardDirectory #map text{pointer-events:none;font-family:Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
+#yardDirectory #map .pin{cursor:pointer}
+#yardDirectory #map .pin.ydDim{opacity:.22;pointer-events:none}
+#yardDirectory #map .pin.ydFocus circle{fill:var(--accent);stroke:#111;stroke-width:.6}
+#yardDirectory #map .pin.ydFocus text{fill:#101112;font-weight:750}
+#yardDirectory #pinLabel{color:#ffdd56;font-weight:620;font-size:14px;min-height:20px;text-align:center;white-space:pre-wrap}
+#yardDirectory .ydShortcuts{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:9px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--hair);align-items:center;background:#1c1e20}
+#yardDirectory .ydShortcuts :is(button,a){display:flex;align-items:center;white-space:nowrap;gap:7px;height:42px;font-size:14px;font-weight:600;border:1px solid #ffffff2e;padding:0 12px;color:white;border-radius:9px;text-decoration:none}
+#yardDirectory .ydShortcuts #yardGround{background:#ffda3b;color:#171717;border-color:transparent}
+#yardDirectory .ydShortcuts #yardLink{color:#c3f0ff;background:#6ddaff12;border-color:#88dff665}
+#yardDirectory #yardLink svg{transform:rotate(180deg)}
+#yardDirectory .ydExtra{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
+@media(hover:hover){
+ #yardDirectory button:hover,#yardDirectory .ydShortcuts a:hover{background:#ffffff0e}
+ #yardDirectory .ydShortcuts #yardGround:hover{background:#ffe372}
+ #yardDirectory .ydShortcuts #yardLink:hover{background:#6ddaff27}
+}
+@media(max-width:1130px){
+ header{gap:7px}
+ header #tours span{display:none}
+ header #tours{padding:0;width:42px}
+ header #capture span{display:none}
+ header #capture{padding:0;width:42px}
+ header .secondary{display:none}
+}
+@media(max-width:945px){
+ header #import span{display:none}
+ header #import{padding:0;width:43px}
+ header #location{font-size:14px;padding:0 3px;gap:5px}
+ header #tours{display:none}
+ header #location svg:first-child,header .sep{display:none}
+ header #eyeLevel,header #goto{padding:0 10px;gap:6px}
+ header #goto svg:last-child{display:none}
+ #yardDirectory .ydExtra{margin:0}
+ #yardDirectory .ydExtra :is(button,a){font-size:13px;padding:0 9px;height:36px}
+ #yardDirectory .ydShortcuts{gap:6px;padding:10px 14px}
+}
+@media(max-width:735px){
+ header:has(#import) #location{display:none}
+ header #location{max-width:32vw}
+ header #brand{gap:6px;padding:0;margin:0}
+ header #brand .mark{width:19px;height:20px;margin-right:2px}
+ header #brand strong{font-size:26px}
+ header #import,header #capture,header .actions button{width:36px;height:38px;min-height:0}
+ #hud #tools button,#hud #viewNav button{height:38px;width:37px}
+}
+@media(max-width:679px){
+ #yardDirectory{width:calc(100vw - 16px);height:min(780px,calc(100dvh - 20px));border-radius:15px}
+ #yardDirectory .ydBody{display:flex;flex-direction:column}
+ #yardDirectory .ydTop{padding:12px 10px 6px 13px;gap:6px}
+ #yardDirectory h2{font-size:19px;letter-spacing:-.45px}
+ #yardDirectory .ydTop label{gap:6px;padding:0 8px}
+ #yardDirectory .ydTop label svg{display:none}
+ #yardDirectory #togglePlan{display:flex;gap:4px;padding:0 8px}
+ #yardDirectory #closeDir{width:32px}
+ #yardDirectory .ydTabs{gap:0;justify-content:space-between;padding:0 10px}
+ #yardDirectory .ydTabs button{font-size:14px;padding:0 4px}
+ #yardDirectory .ydList{padding:0 7px 15px}
+ #yardDirectory:not(.ydMapOpen) .ydPlan,#yardDirectory.ydMapOpen .ydList{display:none}
+ #yardDirectory .ydPlan{height:100%;padding:11px}
+ #yardDirectory .ydShortcuts{display:grid;grid-template-columns:1fr 1fr;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+ #yardDirectory .ydShortcuts button{padding:0 6px}
+ #yardDirectory .ydExtra{grid-column:1/-1;justify-content:space-between}
+ #yardDirectory .ydExtra :is(button,a){font-size:12px;padding:0 4px;border:0;color:#d9dbde;height:32px}
+}
+@media(max-width:520px){
+ header{padding-inline:9px;gap:5px}
+ header #eyeLevel,header #goto{height:40px;padding:0 9px;font-size:14px}
+ header:has(#import) #eyeLevel svg,header:has(#import) #goto svg{display:none}
+ header #brand .mark{display:none}
+ header .actions button{width:30px}
+ header #location{max-width:28vw}
+}
+@media(max-width:385px){
+ header{gap:3px;padding-inline:6px}
+ header #brand .mark{display:block;width:23px}
+ header #brand strong,header #eyeLevel svg,header #goto svg{display:none}
+ header #eyeLevel,header #goto{padding:0 7px}
+ header .actions button,header #capture,header #import{width:30px}
+ #yardDirectory .ydTabs{padding:0 6px}
+ #yardDirectory .ydTabs button{font-size:13px;padding:0 2px}
+ #yardDirectory .ydShortcuts button{font-size:13px}
+ #yardDirectory #togglePlan svg{display:none}
+ #yardDirectory .ydExtra{gap:1px}
+ #yardDirectory .ydExtra :is(button,a){font-size:11px}
+}
+@media(max-height:550px){
+ #yardDirectory{width:calc(100% - 20px);height:calc(100dvh - 16px)}
+ #yardDirectory .ydTop{padding-block:6px 2px}
+ #yardDirectory .ydTabs button{height:36px}
+ #yardDirectory .ydShortcuts{padding-block:6px}
+ #yardDirectory .ydShortcuts :is(button,a){height:34px;padding-inline:8px;font-size:13px}
+ #yardDirectory .ydPlan{padding:7px}
+ #hud #tools button,#hud #viewNav button{height:34px}
+}

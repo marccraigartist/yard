@@ -1,3 +1,4 @@
+import {createNavigation,groups,order} from './navigation.js?v=nav4'
 import {onGangway,fromMap,fromChopper} from './gangway.js?v=link1'
 import {createGuide} from './exhibition.js?v=link1'
 import {works} from './catalogue.js?v=link1'
@@ -9,7 +10,6 @@ import {inAlaska,onBridge,bridgeViews,routeView,routeLength,crossStart,crossEnd}
 import {mtmTitle,mapStair,guidePlan,byMap,mapViews,mapLanding,frames,mapFloor,sheet,levelName} from './mind.js?v=link1'
 import {atRites,underShell,ritesView,alaska,chile} from './rites.js'
 import {galleryPlan,title as saTitle,location as saLocation,saatchiView,stops,floors as saFloors,rooms} from './saatchi.js'
-import {map} from './atlas.js?v=link1'
 import {atExhibitPose,exhibits,onShowground,exhibitView} from './showground.js'
 import {insideMaze,mazeView} from './maze.js'
 import {floorOf,gallery,paradise,onPlaza,levelLabel,levels,landing} from './gallery.js?v=link1'
@@ -132,13 +132,6 @@ function joystickMove(e){
 
 let joystick={s:0,f:0,id:null}, keys=new Set(),press=new Map(),last=0,fastUntil=0,trip=null,here=15
 const stack=[],panel=$('panel')
-const groups={
- Galleries:[20,28,26,18,19,27,22,25,29,17,11],
- Yard:[3,4,1,0,13,7,23,12,21,6,24],
- Rail:[2,10,9,16,30,8],
- Views:[15,31,14]
-}
-const order=Object.values(groups).flat()
 const aerial=()=>[14,15].includes(E.venue)&&E.position.y>17
 function identify(){
  const p=E.position,v=E.venue
@@ -241,31 +234,6 @@ panel.onclick=e=>{if(e.target===panel){
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()
 }}
 panel.addEventListener('close',clearInput)
-function dialogMenu(name,sections,detail=''){
- const actions=[]
- let html='<div class="scroll">'+(detail?'<p>'+detail+'</p>':'')
- for(const [label,items] of sections){
-   const active=items.filter(Boolean)
-   if(!active.length)continue
-   if(label)html+='<h3>'+label+'</h3>'
-   html+='<div class="options">'+active.map(([text,run,sub])=>{
-     actions.push(run)
-     return '<button data-act="'+(actions.length-1)+'">'+(sub?icon('Footprints'):'')+'<span>'+text+(sub?'<small>'+sub+'</small>':'')+'</span>'+icon('ChevronRight')+'</button>'
-   }).join('')+'</div>'
- }
- openPanel(name,html+'</div>',detail?'detail':'')
- Q('[data-act]',panel).forEach(b=>b.onclick=()=>{dismiss();actions[b.dataset.act]()})
-}
-function walks(){
- dialogMenu('Guided walks',[['',[
- ['The glass bridges',()=>skyWalkTour(),'ITVOIDS to Scratch My Gallery'],
- ['The bone bridges',()=>newWalk('forward'),'Thameslink through The Ark of Extinction'],
- ['Two spirals',()=>pairedTour(),'DIGITOPOLIS · Valdivia to Anchorage'],
- ['The SFVFS helix',sevenTour,'Climb the three glass circles'],
- ['Bucket to roller',()=>newWalk('paste'),'Through Pasters Paradise'],
- ['Along Thameslink',()=>trainTour(),'Follow the full length of the train']
- ]]],'Pause anywhere or start walking to explore on your own.')
-}
 const button=(id,i,label,cl='outline')=>'<button class="'+cl+'" id="'+id+'">'+icon(i)+label+'</button>'
 const closeTitle=t=>'<div class="title"><h2>'+t+'</h2><button class="close" aria-label="Close">'+icon('X')+'</button></div>'
 const pop=$('pop')
@@ -293,48 +261,15 @@ function passageMenu(){
  on('towardMap',()=>visit(mindIndex,[x,z,-.08,Math.PI/2,.86,y]))
  on('towardCC',()=>visit(galleryIndex,[x,z,-.08,-Math.PI/2,.86,y]))
 }
-function routeTools(){
- return '<div class="routeTools"><input id="findVenue" type="search" placeholder="Find a place" aria-label="Find a place" autocomplete="off" spellcheck="false">'+
-   button('yardGround','Footprints','Ground level','outline')+button('yardLink','Footprints','Glass gangway','outline')+'</div><p id="noVenue" hidden>No matching places</p>'
-}
-function routeEvents(){
- on('yardGround',()=>visit(0))
- on('yardLink',()=>visit(mindIndex,passageView(fromMap)))
- const input=$('findVenue')
- const entries=Q('button[data-to],#mapSkyWalk,#yardGround,#yardLink',pop)
- const keywords={0:'street entrance start walking on foot',3:'tunnel viaduct',11:'intercity train locomotive atrium',17:'bones whale leake street animals',18:'tower spiral',19:'morse tower spiral',20:'chopper',22:'paint bucket roller',24:exhibits.map(e=>e.name).join(' '),25:'saatchi gallery 12 14',26:'chile earthquake spiral earth rites',28:'alaska earthquake spiral earth rites',29:'glass helix shadow liminus',30:'train platform raised track',31:'film video walker panorama atat'}
- input.oninput=()=>{
-   const q=input.value.toLowerCase().trim().split(/\s+/)
-   let count=0
-   for(const b of entries){
-     const name=b.textContent+' '+(keywords[b.dataset.to]||'')+(b.id==='yardLink'?' bridge woodland mind the map chopperchunky':'')
-     b.hidden=!q.every(part=>name.toLowerCase().includes(part))
-     if(!b.hidden)count++
-   }
-   $('noVenue').hidden=count!==0
-   pop.classList.toggle('filtering',!!q[0])
- }
- input.onkeydown=e=>{
-   if(e.key==='Enter'){
-     const found=Array.from(entries).filter(b=>!b.hidden)
-     const q=input.value.trim().toLowerCase()
-     const exact=found.find(b=>(venues[b.dataset.to]?.name||b.textContent).toLowerCase().includes(q))
-     if(q)(exact||found[0])?.click()
-   }
-   if(e.key==='Escape')closePop()
-   e.stopPropagation()
- }
-}
-function places(){
- if(menu==='places')return closePop()
- const legend='<b class="dot">●</b> You are here &nbsp; · &nbsp; '
- const featured=[cityIndex,gdIndex,itIndex,cinemaIndex,arkIndex,paradiseIndex,showIndex,galleryIndex,linkIndex,saatchiIndex,mazeIndex,skateIndex,ritesIndex,digiIndex,mindIndex,sevenIndex].map(i=>
-    '<button class="outline wide galleryLink" data-to="'+i+'"><span class="num">'+(i+1)+'</span>'+venues[i].name+'</button>').join('')
- showMenu('places','Yard map',routeTools()+'<div class="atlas"><div><div class="featured">'+button('mapSkyWalk','Footprints','Walk the four bridges','wide pairTrip')+featured+'</div>'+map(E)+'<p>'+legend+'200 × 200 m</p><div class="outerNav">'+venues.map((v,i)=>v.outer?'<button class="outline '+(i===E.venue?'chosen':'')+'" data-to="'+i+'"><span class="num">'+(i+1)+'</span>'+v.name+'</button>':'').join('')+'</div></div><div class="menu">'+venues.map((v,i)=>i===5||v.city||v.sky||v.ark||v.outer||v.gallery||v.skate||v.maze||v.show||v.saatchi||v.rites||v.mind||v.seven||v.thames?'':'<button data-to="'+i+'" class="'+(i===E.venue?'chosen':'')+'"><span class="num">'+String(i+1).padStart(2,'0')+'</span>'+v.name+'</button>').join('')+'</div></div>','atlasPanel')
- routeEvents()
- on('mapSkyWalk',()=>skyWalkTour())
- Q('[data-to]',pop).forEach(b=>b.onclick=()=>visit(+b.dataset.to))
-}
+function places(){navigation.open()}
+function walks(){navigation.open('Walks')}
+const navigation=createNavigation({
+ E,icon,visit,closePop,showMenu,here:()=>here,levelGuide:guide,hasGuide:()=>!$('level').hidden,
+ stop:()=>{clearInput();leave()},
+ update:fast=>{if(fast)fastUntil=performance.now()+110;hud();E.render(true,!!fast)},
+ bridge:()=>visit(mindIndex,passageView(fromMap)),
+ tours:[()=>skyWalkTour(),()=>newWalk('forward'),()=>pairedTour(),()=>sevenTour(),()=>newWalk('paste'),()=>trainTour(1)]
+})
 function mapMenu(f=currentSheet(),redraw=false){
  if(menu==='mind'&&!redraw)return closePop()
  let html='<div class="row">'+button('seeWorks','Image','Browse artworks','outline grow')+'</div>'+
@@ -634,12 +569,13 @@ function guide(){
 }
 function help(){
  openPanel('How to walk','<div class="scroll help">'+[
+   ['Eye level','Tap Eye level to come down from an overview or straighten your view. Use Height and floors on the right to change your height.'],
    ['Ground level','You start in the goods yard. Tap Ground level in the Yard map to get back here, or use Go to ground level in either aerial view.'],
    ['Move','Drag the round pad or use W, A, S and D. Hold Shift to walk faster.'],
    ['Look around','Drag anywhere on the view or use the arrow keys. Pinch or scroll to zoom.'],
    ['Find a place','Use Go to for the map and directory. Tap the floor button in a gallery for rooms and bridges.'],
    ['Glass gangway','Choose Glass gangway on the Yard map. Walk forward from Woodland to Floor 2 of Chopperchunky.'],
-   ['Follow a route','Choose Guided walks. Pause to look around, or start walking to leave the route.'],
+   ['Follow a route','Open Go to and choose Walks. Pause to look around, or start walking to leave the route.'],
    ['Get your bearings','Tap YARD for the view above the rails. Back returns you to the last place you chose.']
  ].map(([a,b])=>'<h3>'+a+'</h3><p>'+b+'</p>').join('')+'</div>')
 }
@@ -659,15 +595,23 @@ async function fullscreen(){
  }catch{document.body.classList.toggle('wide')}
  fullIcon()
 }
+function lights(){
+ if(menu==='light')return closePop()
+ showMenu('light','Light','<div class="menu">'+['Daylight','Sunset','Night'].map((s,i)=>'<button data-light="'+i+'" class="'+(E.light===i?'chosen':'')+'">'+icon(['Sun','Sunset','Moon'][i])+s+'</button>').join('')+'</div>','right')
+ Q('[data-light]',pop).forEach(b=>b.onclick=()=>{changeLight(+b.dataset.light);closePop()})
+}
+function changeLight(i){E.light=i;$('light').innerHTML=icon(['Sun','Sunset','Moon'][i])}
 function setup(){
  document.addEventListener('pointerdown',e=>{
-   if(menu&&!pop.contains(e.target)&&!e.target.closest('#location,#goto,#level'))closePop()
+   if(menu&&!pop.contains(e.target)&&!e.target.closest('#location,#goto,#level,#lift,#light'))closePop()
  },true)
 
  on('ground',groundLevel)
- on('home',()=>visit(here));on('brand',()=>visit(15));on('goto',places);on('tours',walks)
+ on('eyeLevel',navigation.walk)
+ on('lift',()=>menu==='heights'?closePop():navigation.height())
+ on('home',()=>navigation.go(here));on('brand',()=>visit(15));on('goto',places);on('tours',walks)
  on('location',places);on('level',guide);on('previous',back);on('help',help)
- on('light',()=>dialogMenu('Lighting',[['',['Daylight','Sunset','Night'].map((label,j)=>[(j===E.light?'✓  ':'')+label,()=>{E.light=j;$('light').innerHTML=icon(['Sun','Sunset','Moon'][j])}])]]))
+ on('light',lights)
  on('full',fullscreen)
  for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,fullIcon)
  on('play',()=>{if(trip){trip.paused=!trip.paused;player()}})
@@ -710,7 +654,7 @@ function setup(){
  document.addEventListener('visibilitychange',clearInput)
  window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()))
  window.addEventListener('keydown',e=>{
-   if(panel.open||mapGuide.open||e.ctrlKey||e.metaKey||e.altKey)return
+   if(panel.open||mapGuide.open||navigation.active||e.ctrlKey||e.metaKey||e.altKey)return
    const k=e.key.toLowerCase()
    if(k==='escape'&&menu){closePop();return}
    if(k==='escape'){if(trip)leave();else if(document.body.classList.contains('wide'))fullscreen();return}
@@ -728,7 +672,7 @@ function setup(){
 function tick(now){
  requestAnimationFrame(tick)
  const dt=Math.min(.15,(now-last)*.001);last=now
- if(panel.open||mapGuide.open||document.hidden)return
+ if(panel.open||mapGuide.open||navigation.active||document.hidden)return
  if(menu){E.render();return}
  const held=k=>keys.has(k)?1:0
  const s=held('d')-held('a')+joystick.s,f=held('w')-held('s')+joystick.f
@@ -797,7 +741,7 @@ function tick(now){
      else if(location.hash==='#two-spirals')pairedTour()
      else if(location.hash==='#map-bridge')visit(mindIndex,passageView(fromMap))
      else if(location.hash==='#chopper-bridge')visit(galleryIndex,passageView(fromChopper))
-     else if(location.hash==='#mind-the-map')visit(mindIndex)
+     else if(location.hash==='#mind-the-map')enterMap()
      else if(location.hash==='#mind-inside')enterMap()
      else if(/^#mind-art-\d{1,3}$/.test(location.hash)){
        const work=works.find(w=>w.index===Number(location.hash.slice(10))-1)
@@ -823,20 +767,21 @@ function tick(now){
      else if(location.hash==='#maze')visit(mazeIndex)
      else if(location.hash==='#galleries')visit(mazeIndex,mazeView(E.maze,'both'))
      else if(location.hash==='#skatepark')visit(skateIndex)
-     else if(location.hash==='#chopperchunky')visit(galleryIndex)
+     else if(location.hash==='#chopperchunky')navigation.go(galleryIndex)
      else return false
      try{window.history.replaceState(null,'',location.pathname+location.search)}catch{}
      return true
    }
 function openLink(){
- if(location.hash==='#go-to')places()
- else if(location.hash==='#walks')walks()
+ if(location.hash==='#go-to'){places();window.history.replaceState(null,'',location.pathname+location.search)}
+ else if(location.hash==='#walks'){walks();window.history.replaceState(null,'',location.pathname+location.search)}
  else openLocation()
 }
 async function boot(){
  try{
   await E.start()
   setup()
+  changeLight(0)
   visit(0,null,false)
   openLink()
   window.addEventListener('hashchange',openLink)
