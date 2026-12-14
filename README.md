@@ -8,6 +8,12 @@ On a phone or tablet, drag the round pad to walk, drag the scene to look around 
 
 Choose **Go to** to find a place by name or select its pin on the map. Inside a gallery, tap the floor name for nearby rooms, levels and bridges. During a guided walk, pause to look around or move to take over. Tap **YARD** to return to the opening view.
 
+## MIND THE MAP
+
+[Enter the exhibition](https://marccraigartist.github.io/yard/#mind-inside) at ground level. Tap a picture or its black and white wall label to see the original and print listings. Browse works by title, artist, floor or wall number. Use **See on wall** to walk up to the selected piece.
+
+The hanging plan in `catalogue.js` pairs 100 originals with their A3 prints. The gallery requests display images directly from the ITVOIDS Big Cartel shop as you change floors. Each storey retains its original wall numbering. Direct links use `#mind-art-1` through `#mind-art-100` in exhibition order.
+
 ## Places to start
 
 - [Follow the glass bridges](https://marccraigartist.github.io/yard/#skywalk)
@@ -17,4 +23,4 @@ Choose **Go to** to find a place by name or select its pin on the map. Inside a 
 
 ## Hosting
 
-The visitor edition is a static site for GitHub Pages served from the root of the main branch. It uses local assets and runs in the browser. There is no project backend, upload service or account requirement. To run locally, serve this directory over HTTP with a static file server. See [third-party licences](licenses.txt).
+The visitor edition is a static site for GitHub Pages served from the root of the main branch. It runs in the browser and requires a connection for the exhibition images. There is no project backend, upload service or account requirement. To run locally, serve this directory over HTTP with a static file server. See [third-party licences](licenses.txt).

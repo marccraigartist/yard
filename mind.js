@@ -1,3 +1,4 @@
+import {bySlot,exhibition} from './catalogue.js'
 // MIND THE MAP. North is -Z, lengths are in metres. The hanging plan is
 // also the source of the wall labels, inspection cameras and touch guide.
 const X=-39,Z=-86.4,W=12.4,D=8.35,H=4.2,L=4.1,B=2.18,F=9.5,S=13.55,EYE=1.67
@@ -19,7 +20,9 @@ export const mapViews={
  summit:[X+4,Z+7,-1.365,Math.atan2(4,7),.78,52],
  yard:[X-18,Z+35,-.405,Math.atan2(-18,35),.78,27]
 }
-export const mapLanding=i=>[X+(i%2?8.09:-8.09),Z+6.65,.02,i%2?.395:-.395,.79,EYE+i*H]
+export const mapLanding=i=>innerWidth<innerHeight*.76
+ ?[X+(i%2?7.2:-7.2),Z+2.66,.01,i%2?-1.10:1.10,.89,EYE+i*H]
+ :[X+(i%2?5.85:-5.85),Z+6.4,.025,i%2?-1.06:1.06,.89,EYE+i*H]
 export const mapStair=i=>[X+(i%2?6.7:-6.7),Z+(i===4?-1.09:i%2?-1.09:1.09),i===4?-.39:.34,i%2?PI/2:-PI/2,.795,EYE+i*H]
 export const frames=Array.from({length:150},(_,i)=>{
  const f=Math.floor(i/30),j=i%30
@@ -138,6 +141,7 @@ export function buildMap(E){
      face(0,y+3.23,D-.011,0,-1,1.16,.385,TILE+12)
    }
    for(const {i,x,z,n,m,key} of frames.slice(f*30,f*30+30)){
+     if(!bySlot.has(i))continue
      // Shadow gap, powder-coated aluminium surround and a white float mount.
      const mat=(d,w,low,h,col,tex=80,k=27,name='',rect=uv)=>face(x+n*d,y+low,z+m*d,n,m,w,h,tex,col,k,name,rect,[0,0,w,h])
      mat(.009,1.927,.691,1.919,[.77,.78,.79])
@@ -147,12 +151,13 @@ export function buildMap(E){
      targets[key]=[.909,.909]
      mat(.09,1.818,.748,1.818,bg,TILE+1,38,key)
      const row=Math.floor(i/10),u=(i%10)*.1,v=1-(row+1)/15
-     mat(.026,.465,.466,.156,bg,TILE+2,27,'',[u,v,u+.1,v+1/15])
+     mat(.026,.57,.437,.19,bg,TILE+2,27,'',[u,v,u+.1,v+1/15])
      const q=x+n*1.39,r=z+m*1.39
      box(q,y+3.785,r,.097,.168,.097,[.51,.535,.55])
      box(q,y+3.69,r,.148,.13,.148,[.81,.83,.84])
      flat(q-.06,q+.06,r-.06,r+.06,y+3.622,[1.4,1.35,1.27])
    }
+   E.setZone('mind')
    // The stair enclosure forms the two large map keys at the centre.
    for(let m of [-1,1]){
      box(0,y+H/2,m*(B-.071),2*L,H,.142,bg)
@@ -375,8 +380,12 @@ export function mapMaterials(canvas){
  g=tile(1800,900,'#f9f9f7')
  for(let i=0;i<150;i++){
     const x=(i%10)*180,y=Math.floor(i/10)*60+30
-    glyph(g,Math.floor(i/30),x+34,y,41)
-    text(g,serial(i),x+112,y+1,44,ink,'center')
+    g.fillStyle='#111';g.fillRect(x+1,y-29,178,58)
+    if(!bySlot.has(i)){text(g,serial(i),x+90,y+1,39,'#fff','center');continue}
+    text(g,serial(i),x+61,y+1,39,'#fff','center')
+    g.fillStyle='#fff';g.fillRect(x+119,y-26,57,52)
+    g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(x+147,y,19,0,tau);g.stroke()
+    text(g,'i',x+147,y+1,32,'#111','center')
  }
  g=tile(1800,250,ink)
  g.fillStyle=fire;g.fillRect(0,0,1800,9)

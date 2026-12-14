@@ -1,3 +1,4 @@
+import {createHanging} from './hanging.js'
 import {cityWalk,cityEntry,cityMaterials} from './city.js'
 import {towers,skyWalk,spot as skySpot} from './sky-route.js'
 import {skyMaterials,refreshFilm} from './sky-film.js'
@@ -8,7 +9,7 @@ import {along,climbing,onDeck,trackWalk,trainKey,half,inStairs,stairView} from '
 import {sevenMaterials} from './max7.js'
 import {nearSeven,inSeven,sevenWalk,streetView,maxCam,centre} from './max7-walk.js'
 import {bridgeMaterials,pairedWalk,onBridge} from './digitapolis.js'
-import {mapMaterials,mapCam,mapViews,mapWalk,mapFloor,inMap,mountNo} from './mind.js'
+import {mapMaterials,mapCam,mapViews,mapWalk,mapFloor,inMap,mountNo} from './mind.js?v=mtm1'
 import {ritesMaterials,insideRites,ritesView,alaska} from './rites.js'
 import {saatchiMaterials,inSaatchi,saatchiWalk,yardView} from './saatchi.js'
 import {livery} from './livery.js'
@@ -18,7 +19,7 @@ import {mazeMaterials} from './maze.js'
 import {gallery,paradise,atParadise,galleryWalk,atGallery,galleryMaterials} from './gallery.js'
 import * as T from './three.module.min.js'
 import {vertexShader,fragmentShader} from './shader.js'
-import {generate} from './architecture.js'
+import {generate} from './architecture.js?v=mtm1'
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 export const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
 // A very wide, straight-up view for the complete ceiling print.
@@ -105,6 +106,8 @@ export const engine={
      mesh.userData=meta;all.push(mesh);scene.add(mesh)
      if(g.floor)this.floor=mesh
    }
+   this.hanging?.dispose()
+   this.hanging=createHanging(all,image=>software?.invalidate(image),()=>{dirty=true},false)
  },
  get maze(){return layout.maze},
  get park(){return layout.park},
@@ -311,9 +314,12 @@ export const engine={
    cam.updateProjectionMatrix();cam.updateMatrixWorld();cam.zoom=zoom
    frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
    const inside=this.mind,level=mapFloor(cam.position.y)
+   const showEntry=!inside&&cam.position.z> -78.2&&cam.position.y<5&&cam.position.z< -71&&Math.abs(cam.position.x+39)<4
+   this.hanging.update(inside?level:showEntry?0:-1,this.pose())
    const indoors=inside&&cam.position.z< -78.1
    for(let m of all){
      m.visible=true
+     if(m.unhung){m.visible=false;continue}
      if(m.userData.key?.startsWith('mtm')){
        const floor=Math.floor(mountNo(m.userData.key)/30)
        const stair=inside&&Math.abs(cam.position.x+39)<4.4&&Math.abs(cam.position.z+86.4)<2.24

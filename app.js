@@ -1,9 +1,11 @@
+import {createGuide} from './exhibition.js'
+import {works} from './catalogue.js'
 import {cityIndex} from './plan.js'
 import {cityView,cityEntry,inUnit,atCity,cityLabel,floorNames,sideView,railHall,loft} from './city.js'
 import {cars,carView,cabView,stairView,crossView,onDeck,climbing,inStairs,trackLabel,passView,passDuration} from './link-route.js'
 import {inSeven,room7,streetView,diskView,thresholdView,shadowView,peakView,names7,landmarks,ride7,duration7} from './max7-walk.js'
 import {inAlaska,onBridge,bridgeViews,routeView,routeLength,crossStart,crossEnd} from './digitapolis.js'
-import {byMap,mapViews,mapLanding,frames,mapFloor,sheet,levelName} from './mind.js'
+import {byMap,mapViews,mapLanding,frames,mapFloor,sheet,levelName} from './mind.js?v=mtm1'
 import {atRites,underShell,ritesView,alaska,chile} from './rites.js'
 import {location as saLocation,saatchiView,stops,floors as saFloors,rooms} from './saatchi.js'
 import {map} from './atlas.js'
@@ -14,7 +16,7 @@ import {views,nearPark} from './skate.js'
 import {inArk,bone,arkEntry,arkAerial,trackEnd,scratchEnd,bucketEntry,toRoller,rollerView,exitView,boneTour,pasteTour} from './crossings.js'
 import {arkIndex,galleryIndex,skateIndex,paradiseIndex,mazeIndex,showIndex,saatchiIndex,ritesIndex,mindIndex,digiIndex,sevenIndex,linkIndex} from './plan.js'
 import icons from './icons.js'
-import {engine as E,venues,clamp} from './engine.js'
+import {engine as E,venues,clamp} from './engine.js?v=mtm1'
 import {itIndex,gdIndex,cinemaIndex} from './plan.js'
 import {spot as skySpot,it,goddess,towers,links,closest,movie,windowView,guided,durationSky,roomView,bridgeView} from './sky-route.js'
 import {spiralRide} from './tower-spiral.js'
@@ -80,6 +82,8 @@ function atMap(){
 }
 const currentSheet=()=>E.mind?mapFloor(E.position.y):0
 const focusMount=i=>visit(mindIndex,frames[(i+150)%150].view)
+const enterMap=()=>visit(mindIndex,mapLanding(0))
+const mapGuide=createGuide(E,enterMap,focusMount,clearInput)
 function atSky(){
  const p=E.position,s=skySpot(p)
  if(s!==null)return s
@@ -161,6 +165,7 @@ function hud(){
  here=i
  const name=building||title(i)
  if($('place').textContent!==name)$('place').textContent=name
+ mapGuide.hud(i===mindIndex&&!trip)
  $('level').hidden=!label||!!trip
  if(label&&$('floor').textContent!==label)$('floor').textContent=label
  $('previous').hidden=!stack.length||!!trip
@@ -268,14 +273,14 @@ function goTo(){
  }
  for(const b of spots){
    const i=+b.dataset.spot
-   b.onclick=()=>visit(i)
+   b.onclick=()=>i===mindIndex?enterMap():visit(i)
    b.onpointerenter=b.onfocus=()=>glint(i)
  }
  for(const p of pins){
    const i=+p.dataset.to
    p.querySelector('text').textContent=num(i)
    p.setAttribute('role','button');p.setAttribute('aria-label','Map · '+title(i))
-   p.onclick=()=>{if(!p.classList.contains('dim'))visit(i)}
+   p.onclick=()=>{if(!p.classList.contains('dim'))i===mindIndex?enterMap():visit(i)}
    p.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();p.onclick()}}
    p.onpointerenter=p.onfocus=()=>glint(i)
  }
@@ -329,6 +334,7 @@ function guide(){
    add('Connections',jump('From the yard',saatchiView('yard')),span(3,true),jump('To the Ark',[85.58,65.6,.055,0,.79,10.77],arkIndex),['Sky walk to ITVOIDS',()=>skyWalkTour(true)])
    break
  case mindIndex:
+   add('Exhibition',['Enter gallery',enterMap],['Browse 100 artworks',()=>mapGuide.browse()])
    add('Floors',jump('Entrance',mapViews.door),...sheet.map((s,k)=>jump(levelName(k)+' · '+s,mapLanding(k))),jump('Roof',mapViews.summit))
    break
  case digiIndex:case ritesIndex:{
@@ -410,13 +416,16 @@ function setup(){
  joy.onlostpointercapture=joy.onpointerup=joy.onpointercancel=e=>{if(e.pointerId===joystick.id)resetJoy()}
  const pause=()=>{if(trip&&!trip.paused){trip.paused=true;player()}}
  const pinch=()=>{const [a,b]=press.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+ let tap=null
  c.onpointerdown=e=>{
    if(e.button!==0||press.size>=2)return
+   tap=E.mind&&!press.size?[e.clientX,e.clientY]:null
    c.setPointerCapture(e.pointerId);press.set(e.pointerId,[e.clientX,e.clientY])
  }
  c.onpointermove=e=>{
    let prev=press.get(e.pointerId)
    if(!prev)return
+   if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>7)tap=null
    const before=press.size>1?pinch():0
    press.set(e.pointerId,[e.clientX,e.clientY])
    pause()
@@ -427,14 +436,17 @@ function setup(){
    }
    fastUntil=performance.now()+140
  }
- c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>press.delete(e.pointerId)
+ c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{
+   if(tap&&press.has(e.pointerId)&&e.type==='pointerup')mapGuide.tap(e)
+   tap=null;press.delete(e.pointerId)
+ }
  c.onwheel=e=>{e.preventDefault();pause();E.zoom(Math.exp(-e.deltaY*.0012));fastUntil=performance.now()+110}
  for(const ev of ['dragover','drop','contextmenu'])window.addEventListener(ev,e=>e.preventDefault())
  window.addEventListener('blur',clearInput)
  document.addEventListener('visibilitychange',clearInput)
  window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()))
  window.addEventListener('keydown',e=>{
-   if(panel.open||e.ctrlKey||e.metaKey||e.altKey)return
+   if(panel.open||mapGuide.open||e.ctrlKey||e.metaKey||e.altKey)return
    const k=e.key.toLowerCase()
    if(k==='escape'){if(trip)leave();else if(document.body.classList.contains('wide'))fullscreen();return}
    if(!e.repeat&&k==='m'){e.preventDefault();goTo();return}
@@ -450,7 +462,7 @@ function setup(){
 function tick(now){
  requestAnimationFrame(tick)
  const dt=Math.min(.15,(now-last)*.001);last=now
- if(panel.open||document.hidden)return
+ if(panel.open||mapGuide.open||document.hidden)return
  const held=k=>keys.has(k)?1:0
  const s=held('d')-held('a')+joystick.s,f=held('w')-held('s')+joystick.f
  if(trip&&!trip.paused){
@@ -517,9 +529,13 @@ function tick(now){
      else if(location.hash==='#crossing')pairedTour(crossStart,crossEnd)
      else if(location.hash==='#two-spirals')pairedTour()
      else if(location.hash==='#mind-the-map')visit(mindIndex)
-     else if(location.hash==='#mind-inside')visit(mindIndex,mapLanding(0))
+     else if(location.hash==='#mind-inside')enterMap()
+     else if(/^#mind-art-(?:0?[1-9]|[1-9]\d|100)$/.test(location.hash))focusMount(works[+location.hash.split('-').at(-1)-1].slot)
      else if(location.hash==='#mind-roof')visit(mindIndex,mapViews.summit)
-     else if(/^#mind-\d{3}$/.test(location.hash)&&+location.hash.slice(-3)>0&&+location.hash.slice(-3)<=150)focusMount(+location.hash.slice(-3)-1)
+     else if(/^#mind-\d{3}$/.test(location.hash)&&+location.hash.slice(-3)>0&&+location.hash.slice(-3)<=150){
+       const start=+location.hash.slice(-3)-1
+       focusMount(works.find(w=>w.slot>=start).slot)
+     }
      else if(location.hash==='#earth-rites'||location.hash==='#valdivia')visit(ritesIndex)
      else if(location.hash==='#rosebud')visit(ritesIndex,ritesView('crown'))
      else if(location.hash==='#valdivia-seal')visit(ritesIndex,chile.ritesView('seal'))
